@@ -1,0 +1,231 @@
+---
+title: "Smithsonian Flexdashboard"
+output: flexdashboard::flex_dashboard
+runtime: shiny
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#Loading residual packages
+library(tidyverse)
+library(readr)
+library(tidytext)
+library(textdata)
+library(wordcloud)
+library(wordcloud2)
+library(viridis)
+library(ggthemes)
+library(shiny)
+library(viridis)
+```
+
+```{r}
+#Loading in Datasets: 
+smithsonian_tidy <- read_csv("C:/Users/Lydia/Downloads/smithsonian_tidy.csv")
+smart_stopwords <- get_stopwords(source = "smart")
+
+
+#Some residual data tidying (this could be moved to another doc)
+smithsonian_tidy <- smithsonian_tidy |>
+  mutate(decade = str_extract(approx_year, "[0-9]{1,4}"), #To get isolate approximate year, or first of a range
+         decade = ifelse(str_length(decade) < 4, NA, decade), #To get of 2 digit century (ex 19th century)
+         decade = str_replace(decade, "([0-9][0-9][0-9])([0-9])", "\\10s"), 
+         decade_num = str_extract(decade, "[0-9]{4}")) |> #To get decades
+  mutate(type_group = ifelse(type %in% c("ART-Paintings", "Painting"), "paintings", 
+                      ifelse(type == c("Drawing", "drawing"), "drawings", 
+                      ifelse(type %in% c("Graphic Arts-Print", "Photomechanical prints"), "prints",
+                      ifelse(type %in% c("Photograph, Photographs, Photography-Photoprint", "photograph"), "photos", type)))))
+                
+```
+
+
+Home page:
+================================================================
+Landing page! Idk if we need this or not
+
+
+
+Word Frequency over Time
+==================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+   sliderInput( 
+    "slider", "Decade", min = 1610, max = 2020, 
+    value = c(1610, 2020), step = 10 
+  ), 
+   selectInput("na", label = "Include NA values?", 
+              choices = c("Yes" =  TRUE, 
+                          "No" = FALSE), 
+              selected = "yes"), 
+  checkboxGroupInput("type", label = "Type of object", 
+              choices = c(
+                "All Objects" = "all objects", 
+                "Paintings" = "paintings", 
+                "Drawings" = "drawings", 
+                "Prints" = "prints", 
+                "Photos" = "photos"
+                ), selected = "all objects")
+)
+
+#MAKE THIS BETTER: FCT TYPE TO GET MORE DEFINED CATEGORIES
+```
+
+Column 
+-------------------------
+
+```{r, echo=FALSE}
+renderPlot({
+
+#Dealing with type input: (and word stuff) -------------------------
+#Separate name into one word per row, keeping all other information
+  
+if("all objects" %in% input$type){
+smithsonian_words <- smithsonian_tidy |>
+  rename(text = name) |>
+  mutate(linenumber = row_number()) |>
+  unnest_tokens(word, text)
+}
+  
+else{
+  smithsonian_words <- smithsonian_tidy |>
+  filter(type_group %in% input$type) |>
+  rename(text = name) |>
+  mutate(linenumber = row_number()) |>
+  unnest_tokens(word, text)
+}
+
+#Calculate frequency of each word
+smithsonian_words_freq <- smithsonian_words |>
+  group_by(word) |>
+  summarize(num_word = n()) |>
+  mutate(freq_word = num_word / sum(num_word))
+
+#Calculate frequency of each word by decade
+smithsonian_words_freq_decade <- smithsonian_words |>
+  group_by(word, decade) |>
+  summarize(num_word = n()) |>
+  ungroup() |>
+  mutate(freq_word = num_word / sum(num_word), 
+         decade_num = str_extract(decade, "[0-9]{4}"))
+
+#Dealing with decade input: ---------------------------------------------
+#Creating Vector of Top Words: 
+  words_n <- smithsonian_words_freq_decade |>
+  filter(decade_num %in% input$slider[1] : input$slider[2]) |>
+  anti_join(smart_stopwords) |> #Exclude stop words
+  slice_max(freq_word, n = 20, with_ties = FALSE) |>
+  select(word) |>
+  as_vector()
+
+#Dealing with NA Input--------------------------------------------------
+  
+  if(input$na == TRUE){
+  plot_ds <- smithsonian_words_freq_decade |>
+  anti_join(smart_stopwords) |> #Exclude stop words
+  filter(word != "NA") |>
+  filter(word %in% words_n) #Get top n words
+  }
+  
+  else{
+  plot_ds <- smithsonian_words_freq_decade |>
+  anti_join(smart_stopwords) |> #Exclude stop words
+  filter(word != "NA") |>
+  filter(word %in% words_n) |> #Get top n words
+  filter(decade != "NA")
+  }
+    
+
+#Creating plot------------------------------------------------------
+  plot_ds |>  
+  filter(decade_num %in% input$slider[1] : input$slider[2]) |>
+  ggplot(aes(x = fct_reorder(word, freq_word, .fun = sum), y = freq_word, fill = decade)) +
+    geom_col(position="stack", stat="identity") +
+    coord_flip() +
+    theme_light() +
+    labs(title = str_glue("Top ", n_distinct(words_n), " words used in ", str_flatten(input$type, collapse = " ", last = " and "), " by decade"), 
+       x = "Word", 
+       y = "Frequency of Word") +
+  scale_y_continuous(labels = scales::percent)
+}) 
+
+```
+
+
+Number of pieces by decade
+===========================================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+   selectInput("na", label = "Include NA values?", 
+              choices = c("Yes" =  TRUE, 
+                          "No" = FALSE), 
+              selected = "yes"), 
+  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
+                     choices = c(
+                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
+                "American Women Artists" = "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment" = "Equal Rights Amendment", 
+                "Futures in Space" = "Futures in Space", 
+                "Signs of Spring" = "Signs of Spring", 
+                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
+              "Songs of Love" = "Songs of Love"), 
+              selected = c("1967: A Year in the Collections", 
+                "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment", 
+                "Futures in Space", 
+                "Signs of Spring", 
+                "Smithsonian Collections Highlights", 
+              "Songs of Love")
+                     ))
+
+```
+
+
+
+
+Column 
+-------------------------
+
+
+```{r}
+renderPlot ({
+ 
+smithsonian_tidy |>
+  filter(collection %in% input$collection_in) |>
+  group_by(collection, decade) |>
+  summarize(count = n())|>
+  ggplot(aes(x= decade, y = count, fill = collection)) +
+  geom_col(position = "stack", state="identity") +
+  theme_light() +
+  labs(title = "Number of pieces per decade")
+})
+  
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
