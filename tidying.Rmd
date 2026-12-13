@@ -1,0 +1,60 @@
+---
+title: "tidying"
+output: html_document
+---
+
+```{r}
+library(jsonlite)
+library(rvest)
+library(tidyverse)
+library(readr)
+```
+
+
+```{r}
+#Reading in data from csv:
+smithsonian_untidy <- read_csv("smithsonian_untidy.csv")
+
+
+#Tidy artist column
+#Removing dates, palces, and punctuation after name
+
+smithsonian_tidy <- smithsonian_untidy |>
+  mutate(name = str_remove_all(name, "\\n +"),
+         artist = str_remove_all(artist, "\\d"),
+         artist = str_remove(artist, "born.*"), 
+         artist = str_remove(artist, "[A-Za-z]{3} *- *[A-Za-z]{3}"), 
+         artist = str_remove(artist, "active.*"),
+         artist = str_remove(artist, ", b.*$"), 
+         artist = ifelse(str_detect(artist, "Museum|Organization") == T, 
+                         artist, 
+                         str_remove(artist, "American")),
+         artist = str_remove(artist, "Zeeland.*$"),
+         artist = str_remove(artist, "founded.*$"), 
+         artist = str_remove(artist, "Italian.*$"),
+         artist = str_remove(artist, "Israeli.*$"),
+         artist = str_remove(artist, " ca\\..*$"),
+         artist = str_remove(artist, "Irish.*$"),
+         artist = str_remove(artist, "French.*$"),
+         artist = str_remove(artist, "London.*$"),
+         artist = str_remove(artist, "Bulgad.*$"),
+         artist = str_remove(artist, "\\(late.*$"),
+         artist = str_remove(artist, "\\(Huntington.*$"),
+         artist = str_remove(artist, "USA.*$"),
+         artist = str_remove(artist, "[ ,-]*$"))
+
+#Tidy date column by creating new variables, exact_year (year of creation) and approx_year (includes less strict year information)
+
+smithsonian_tidy <- smithsonian_tidy |>
+  mutate(exact_year = ifelse(str_detect(date, c("[Ee]arly|[Mm]id|[Ll]ate|ca[\\. ]|c\\.|\\d\\d\\d0s")) == T, 
+                             NA, 
+                             ifelse(str_detect(date, "\\d\\d\\d\\d$") == T,
+                                    str_extract(date, "\\d\\d\\d\\d$"), 
+                                    str_extract(date, "\\d\\d\\d\\d"))),
+         approx_year = ifelse(str_detect(date, c("[Ee]arly|[Mm]id|[Ll]ate|[Cc]entury|ca[\\. ]|c\\.|\\d\\d\\d0s")) == T, date, exact_year))
+
+
+write_csv(smithsonian_tidy, "smithsonian_tidy.csv")
+
+
+```

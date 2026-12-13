@@ -1,0 +1,331 @@
+---
+title: "data_grab"
+output: html_document
+---
+
+
+```{r}
+library(httr)
+library(jsonlite)
+
+#for read html live to work on my computer - emily
+library(chromote)
+
+library(rvest)
+library(tidyverse)
+library(polite)
+```
+
+Here is our function we made to pull data from the Smithsonian website:
+
+```{r}
+#initialize function, with url of the collection, the number of the first and last entry that you want to pull from the page, and the page number (the first page is 0)
+scrape_collection <- function(url, min = 1, max = 35, page = 0){
+  #allow for the user to select what page to pull from by changing the url if they're taking from a page other than the first.
+  if(page != 0){
+    url <-  str_c({{url}}, rlang::englue("?page={{ page }}"))
+  }
+  
+  #read the html for the collection that the user gives as input 
+  collection_link <- read_html_live({{url}})
+  
+  #getting links 
+  kappa <- collection_link |> 
+  html_elements("a") |>
+  html_attr("href") 
+  
+  #find only the actual pictures 
+  delta <- as_tibble(kappa) |>
+  filter(str_detect(value, "/object/"))
+  
+  #find the number of entries you're scraping 
+  len = max - min
+  
+  #make vectors to return for all variables that we're interested in 
+  name_vec <- vector("double", len)
+  artist_vec <- vector("double", len)
+  date_vec <- vector("double", len)
+  type_vec <- vector("double", len)
+  medium_vec <- vector("double", len)
+  
+  #for loop to get the variables for each observation 
+  for(i in 1:(len+1)) {
+  art_link <- str_c("https://www.si.edu", delta[[1]][min + i - 1])
+
+  session <- bow(art_link, force = TRUE)
+  
+  art_link <- read_html_live(art_link)
+
+  
+  #get the names of every piece, and put them into a vector 
+  name_vec[i] <- art_link |>
+    html_nodes(".c-page-title__text") |>
+    html_text()
+  
+  #find the node containing the artist from the page desired
+  artist <- art_link |>
+    html_nodes(".freetext-name .record-content:nth-child(2)") |>
+    html_text()
+  
+  #if there's no info on the artist, put the value as NA. Otherwise record the artist as listed
+  if(length(artist) != 0){
+    artist_vec[i] <- artist
+  }else{
+    artist_vec[i] <- "NA"
+  }
+  
+  #find the node containing the date from the page desired
+  date <- art_link |>
+    html_nodes(".freetext-date .record-content") |>
+    html_text()
+  
+  #if there's no info on the date, put the value as NA. Otherwise record the date as listed
+  if(length(date) != 0){
+    date_vec[i] <- date
+  }else{
+    date_vec[i] <- "NA"
+  }
+  
+  #find the node containing the type of artwork from the page desired
+  type <- art_link |>
+    html_nodes(".freetext-objecttype .record-content") |>
+    html_text()
+    
+  #if there's no info on the date, put the value as NA. Otherwise record the date as listed
+  if(length(type) != 0){
+    type_vec[i] <- type
+  }else{
+    type_vec[i] <- "NA"
+  }
+  
+  #find the node containing the medium from the page desired
+  medium <- art_link |>
+    html_nodes(".freetext-physicaldescription .record-content:nth-child(2)") |>
+    html_text()
+  
+  #if there's no info on the medium, put the value as NA. Otherwise record the medium as listed
+  if(length(medium) != 0){
+  medium_vec[i] <- medium}else{
+    medium_vec[i] <- "NA"
+  }
+ 
+   
+  }
+  #make a tibble that holds all of the variables found in the for loop
+  collection_tibble <- tibble(name = name_vec, 
+                              artist = artist_vec, 
+                              date = date_vec,
+                              type = type_vec, 
+                              medium = medium_vec
+                              )
+  #return the tibble 
+  collection_tibble
+}
+```
+
+```{r}
+#collect data from the first page of the 1967 collection, 5 entries at a time 
+art1 <- scrape_collection("https://www.si.edu/spotlight/1967", 1, 5, 0)
+art2 <- scrape_collection("https://www.si.edu/spotlight/1967", 6, 10, 0)
+art3 <- scrape_collection("https://www.si.edu/spotlight/1967", 11, 15, 0)
+art4 <- scrape_collection("https://www.si.edu/spotlight/1967", 16, 20, 0)
+art5 <- scrape_collection("https://www.si.edu/spotlight/1967", 21, 25, 0)
+art6 <- scrape_collection("https://www.si.edu/spotlight/1967", 26, 30, 0)
+art7 <- scrape_collection("https://www.si.edu/spotlight/1967", 31, 35, 0)
+
+#join the data together into one tibble 
+art_1967 <- art1 |> 
+  full_join(art2) |> 
+  full_join(art3) |> 
+  full_join(art4) |> 
+  full_join(art5) |> 
+  full_join(art6) |> 
+  full_join(art7) 
+
+```
+
+```{r}
+#collect data from the first page of the highlights collection, 5 entries at a time 
+highlights1 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 1, 5, 0)
+highlights2 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 6, 10, 0)
+highlights3 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 11, 15, 0)
+highlights4 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 16, 20, 0)
+highlights5 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 21, 25, 0)
+highlights6 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 26, 30, 0)
+highlights7 <- scrape_collection("https://www.si.edu/spotlight/smithsonian-highlights", 31, 35, 0)
+
+#join the data together into one tibble 
+highlights <- highlights1 |> 
+  full_join(highlights2) |> 
+  full_join(highlights3) |> 
+  full_join(highlights4) |> 
+  full_join(highlights5) |> 
+  full_join(highlights6) |> 
+  full_join(highlights7) 
+
+```
+
+```{r}
+#collect data from the first page of the futures in space collection, 5 entries at a time 
+space1 <- scrape_collection("https://www.si.edu/spotlight/futures-space-exhibition", 1, 5, 0)
+space2 <- scrape_collection("https://www.si.edu/spotlight/futures-space-exhibition", 6, 10, 0)
+space3 <- scrape_collection("https://www.si.edu/spotlight/futures-space-exhibition", 11, 15, 0)
+space4 <- scrape_collection("https://www.si.edu/spotlight/futures-space-exhibition", 16, 20, 0)
+space5 <- scrape_collection("https://www.si.edu/spotlight/futures-space-exhibition", 21, 25, 0)
+space6 <- scrape_collection("https://www.si.edu/spotlight/futures-space-exhibition", 26, 30, 0)
+
+#join the data together into one tibble 
+futures_space <- space1 |> 
+  full_join(space2) |> 
+  full_join(space3) |> 
+  full_join(space4) |> 
+  full_join(space5) |> 
+  full_join(space6) 
+
+```
+
+```{r}
+#collect data from the first page of the songs of love collection, 5 entries at a time 
+love1 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 1, 5, 0)
+love2 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 6, 10, 0)
+love3 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 11, 15, 0)
+love4 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 16, 20, 0)
+love5 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 21, 25, 0)
+love6 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 26, 30, 0)
+love7 <- scrape_collection("https://www.si.edu/spotlight/love-and-music", 31, 35, 0)
+
+#join the data together into one tibble 
+love_music <- love1 |> 
+  full_join(love2) |> 
+  full_join(love3) |> 
+  full_join(love4) |> 
+  full_join(love5) |> 
+  full_join(love6) |> 
+  full_join(love7) 
+
+```
+
+```{r}
+#collect data from the first page of the women artists collection, 5 entries at a time 
+women1 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 1, 5, 0)
+women2 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 6, 10, 0)
+women3 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 11, 15, 0)
+women4 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 16, 20, 0)
+women5 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 21, 25, 0)
+women6 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 26, 30, 0)
+women7 <- scrape_collection("https://www.si.edu/spotlight/women-artists", 31, 35, 0)
+
+#join the data together into one tibble 
+women <- women1 |> 
+  full_join(women2) |> 
+  full_join(women3) |> 
+  full_join(women4) |> 
+  full_join(women5) |> 
+  full_join(women6) |> 
+  full_join(women7) 
+```
+
+```{r}
+#collect data from the first page of the signs of spring collection, 5 entries at a time 
+spring1 <- scrape_collection("https://www.si.edu/spotlight/springtime", 1, 5, 0)
+spring2 <- scrape_collection("https://www.si.edu/spotlight/springtime", 6, 10, 0)
+spring3 <- scrape_collection("https://www.si.edu/spotlight/springtime", 11, 15, 0)
+spring4 <- scrape_collection("https://www.si.edu/spotlight/springtime", 16, 20, 0)
+spring5 <- scrape_collection("https://www.si.edu/spotlight/springtime", 21, 25, 0)
+spring6 <- scrape_collection("https://www.si.edu/spotlight/springtime", 26, 30, 0)
+spring7 <- scrape_collection("https://www.si.edu/spotlight/springtime", 31, 35, 0)
+
+#join the data together into one tibble 
+spring <- spring1 |> 
+  full_join(spring2) |> 
+  full_join(spring3) |> 
+  full_join(spring4) |> 
+  full_join(spring5) |> 
+  full_join(spring6) |> 
+  full_join(spring7) 
+```
+
+```{r}
+#collect data from the first page of the equal rights amendment collection, 5 entries at a time 
+era1 <- scrape_collection("https://www.si.edu/spotlight/era", 1, 5, 0)
+era2 <- scrape_collection("https://www.si.edu/spotlight/era", 6, 10, 0)
+era3 <- scrape_collection("https://www.si.edu/spotlight/era", 11, 15, 0)
+era4 <- scrape_collection("https://www.si.edu/spotlight/era", 16, 20, 0)
+era5 <- scrape_collection("https://www.si.edu/spotlight/era", 21, 25, 0)
+era6 <- scrape_collection("https://www.si.edu/spotlight/era", 26, 30, 0)
+era7 <- scrape_collection("https://www.si.edu/spotlight/era", 31, 35, 0)
+
+#join the data together into one tibble 
+era <- era1 |> 
+  full_join(era2) |> 
+  full_join(era3) |> 
+  full_join(era4) |> 
+  full_join(era5) |> 
+  full_join(era6) |> 
+  full_join(era7) 
+```
+
+```{r}
+#collect data from the first page of the artful cats collection, 5 entries at a time 
+cats1 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 1, 5, 0)
+cats2 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 6, 10, 0)
+cats3 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 11, 15, 0)
+cats4 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 16, 20, 0)
+cats5 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 21, 25, 0)
+cats6 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 26, 30, 0)
+cats7 <- scrape_collection("https://www.si.edu/spotlight/art-cats", 31, 35, 0)
+
+#join the data together into one tibble 
+cats <- cats1 |> 
+  full_join(cats2) |> 
+  full_join(cats3) |> 
+  full_join(cats4) |> 
+  full_join(cats5) |> 
+  full_join(cats6) |> 
+  full_join(cats7) 
+```
+
+```{r}
+#add the title of the collection to each whole-collection tibble
+
+cats <- cats |> 
+  mutate(collection = "Artful Cats: Feline-Inspired Art and Artifacts")
+
+art_1967 <- art_1967 |> 
+  mutate(collection = "1967: A Year in the Collections")
+
+futures_space <- futures_space |> 
+  mutate(collection = "Futures in Space")
+
+highlights <- highlights |> 
+  mutate(collection = "Smithsonian Collections Highlights")
+
+love_music <- love_music |> 
+  mutate(collection = "Songs of Love")
+
+era <- era |> 
+  mutate(collection = "Equal Rights Amendment")
+
+spring <- spring |> 
+  mutate(collection = "Signs of Spring")
+
+women <- women |> 
+  mutate(collection = "American Women Artists")
+
+#combine all 8 tibbles/collections into one tibble 
+smithsonian_untidy <- art_1967 |> 
+  full_join(cats) |> 
+  full_join(futures_space) |> 
+  full_join(highlights) |> 
+  full_join(love_music) |> 
+  full_join(era) |> 
+  full_join(spring) |> 
+  full_join(women)
+
+#save the untidied version of the data to a csv 
+write_csv(smithsonian_untidy, "smithsonian_untidy.csv")
+```
+
+links for possible collections:
+
+https://www.si.edu/spotlight/1967 https://www.si.edu/spotlight/smithsonian-highlights https://www.si.edu/spotlight/futures-space-exhibition https://www.si.edu/spotlight/love-and-music https://www.si.edu/spotlight/springtime https://www.si.edu/spotlight/women-artists https://www.si.edu/spotlight/era https://www.si.edu/spotlight/art-cats
