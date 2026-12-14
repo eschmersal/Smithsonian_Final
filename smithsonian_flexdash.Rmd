@@ -22,7 +22,7 @@ library(viridis)
 
 ```{r}
 #Loading in Datasets: 
-smithsonian_tidy <- read_csv("C:/Users/Lydia/Downloads/smithsonian_tidy.csv")
+smithsonian_tidy <- read_csv("smithsonian_tidy.csv")
 smart_stopwords <- get_stopwords(source = "smart")
 
 
@@ -215,6 +215,81 @@ smithsonian_tidy |>
 
 
 
+
+Number of Pieces by Type 
+===========================================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
+                     choices = c(
+                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
+                "American Women Artists" = "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment" = "Equal Rights Amendment", 
+                "Futures in Space" = "Futures in Space", 
+                "Signs of Spring" = "Signs of Spring", 
+                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
+              "Songs of Love" = "Songs of Love"), 
+              selected = c("1967: A Year in the Collections", 
+                "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment", 
+                "Futures in Space", 
+                "Signs of Spring", 
+                "Smithsonian Collections Highlights", 
+              "Songs of Love")
+                     ),
+  
+  checkboxGroupInput("type_in", label = "What type of art do you want to include?", 
+                     choices = c(
+                       "Painting" = "Painting", 
+                "Scultpure" = "Sculpture", 
+                "Collage" = "Collage", 
+                "Print" = "Print", 
+                "Photograph" = "Photograph", 
+                "Book" = "Book", 
+                "Card" = "card", 
+              "Graphic Design" = "graphic design"), 
+              selected = c(
+                       "Painting" = "Painting", 
+                "Scultpure" = "Sculpture", 
+                "Collage" = "Collage", 
+                "Print" = "Print", 
+                "Photograph" = "Photograph", 
+                "Book" = "Book", 
+                "Card" = "card", 
+              "Graphic Design" = "graphic design")
+                     )
+  )
+
+```
+
+
+
+
+Column 
+-------------------------
+
+
+```{r}
+renderPlot ({
+ 
+smithsonian_tidy |>
+  filter(collection %in% input$collection_in) |>
+  filter(type %in% input$type_in) |>
+  group_by(collection, type) |>
+  summarize(count = n())|>
+  ggplot(aes(x= type, y = count, fill = collection)) +
+  geom_col(position = "stack") +
+  theme_light() +
+  labs(title = "Number of pieces per type")
+})
+  
+```
 
 
 
