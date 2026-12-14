@@ -294,6 +294,53 @@ smithsonian_tidy |>
 
 
 
+```{r}
+#I used this website to help me figure out the circle packing package, and I used stackexchange to help find the package : 
+#https://r-graph-gallery.com/circle-packing.html
+
+library(packcircles)
+library(ggplot2)
+library(ggiraph)
+
+circlesmith <- smithsonian_tidy |> 
+  group_by(artist) |> 
+  summarize(num_pieces = n()) |> 
+  mutate(caption = paste(artist, "\n", "Number of Pieces: ", num_pieces))
+
+packing <- circleProgressiveLayout(circlesmith$num_pieces, sizetype='area')
+
+data <- cbind(circlesmith, packing)
+
+dat.gg <- circleLayoutVertices(packing, npoints=198)
+
+circlegraph <- dat.gg |> ggplot(aes(x, y, group = id, 
+               fill=as.factor(id),
+               tooltip = data$caption[id],
+               data_id = id)) + 
+  
+  geom_polygon_interactive( 
+               color = "black", 
+               alpha = 0.5,
+               hover_nearest = TRUE) +
+  
+
+  #geom_text(data = data, aes(x, y, size=num_pieces, label = artist)) +
+  scale_size_continuous(range = c(1,4)) +
+  
+  # General theme:
+  theme_void() + 
+  theme(legend.position="none") +
+  coord_equal() 
+
+girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
+
+#for help making this plot interactive, I used: 
+#https://rconnect.stolaf.edu/content/3812522d-c826-48ec-98f2-1f4926764795/r_tip_ggiraph.html#/example-2-interactive-bar-plot-7
+#and 
+#https://r-graph-gallery.com/308-interactive-circle-packing.html
+#and this website to fix my weight_svg error when rendering: 
+#https://davidgohel.github.io/ggiraph/reference/girafe.html
+```
 
 
 
