@@ -44,7 +44,27 @@ Home page:
 ================================================================
 Landing page! Idk if we need this or not
 
+Column {data-width = 200}
+-------------------------
 
+```{r  fig.width = 4, fig.height = 4}
+library(knitr)
+include_graphics("love.jpg") 
+
+include_graphics("women.jpg") 
+```
+
+
+
+Column {data-width = 200}
+-------------------------
+
+```{r  fig.width = 4, fig.height = 4}
+library(knitr)
+include_graphics("spring.jpg") 
+
+include_graphics("era.jpg") 
+```
 
 Word Frequency over Time
 ==================================================
