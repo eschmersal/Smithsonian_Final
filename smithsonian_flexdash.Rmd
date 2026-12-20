@@ -418,6 +418,67 @@ smithsonian_tidy |>
 
 
 
+
+Number of Pieces by Artist 
+===========================================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
+                     choices = c(
+                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
+                "American Women Artists" = "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment" = "Equal Rights Amendment", 
+                "Futures in Space" = "Futures in Space", 
+                "Signs of Spring" = "Signs of Spring", 
+                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
+              "Songs of Love" = "Songs of Love"), 
+              selected = c("1967: A Year in the Collections", 
+                "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment", 
+                "Futures in Space", 
+                "Signs of Spring", 
+                "Smithsonian Collections Highlights", 
+              "Songs of Love")
+                     ),
+  
+  checkboxGroupInput("type_in", label = "What type of art do you want to include?", 
+                     choices = c(
+                       "Painting" = "Painting", 
+                "Scultpure" = "Sculpture", 
+                "Collage" = "Collage", 
+                "Print" = "Print", 
+                "Photograph" = "Photograph", 
+                "Book" = "Book", 
+                "Card" = "card", 
+              "Graphic Design" = "graphic design"), 
+              selected = c(
+                       "Painting" = "Painting", 
+                "Scultpure" = "Sculpture", 
+                "Collage" = "Collage", 
+                "Print" = "Print", 
+                "Photograph" = "Photograph", 
+                "Book" = "Book", 
+                "Card" = "card", 
+              "Graphic Design" = "graphic design")
+                     )
+  )
+
+```
+
+
+
+
+Column 
+-------------------------
+
+
+
 ```{r}
 #I used this website to help me figure out the circle packing package, and I used stackexchange to help find the package : 
 #https://r-graph-gallery.com/circle-packing.html
@@ -465,6 +526,7 @@ girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
 #and this website to fix my weight_svg error when rendering: 
 #https://davidgohel.github.io/ggiraph/reference/girafe.html
 ```
+
 
 
 Type by Collection and Year 
