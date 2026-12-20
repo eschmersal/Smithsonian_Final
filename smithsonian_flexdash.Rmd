@@ -72,12 +72,18 @@ include_graphics("era.jpg")
 Messing with Homepage:
 ============================================
 
-| Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists
-| ----------- | ----------- | ----------- | ----------- |
-| ![](spring.jpg){width=30%} | ![](era.jpg){width=30%} |![](love.jpg){width=30%} |![](women.jpg){width=30%} |
+
+$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scrapped information from 8 collections, which are described in the table below. Some of the information we scrapped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and dimensions over time. 
 
 
 
+| Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists| Artful Cats: Feline-Inspired Art and Artifacts | Futures in Space | 1967:  A Year in the Collections | Smithsonian Collections Highlights |
+| ----------- | ----------- | ----------- | ----------- |----------- | ----------- | ----------- | ----------- |
+| ![](spring.jpg){width=80%} | ![](era.jpg){width=80%} |![](love.jpg){width=80%} |![](women.jpg){width=70%} | picture | picture | picture | picture |
+| [Signs of Spring Collection](https://www.si.edu/spotlight/springtime) | [Equal Rights Amendment Collection](https://www.si.edu/spotlight/era) | [Songs of Love Collection](https://www.si.edu/spotlight/love-and-music) | [American Women Artists Collection](https://www.si.edu/spotlight/women-artists) | [Artful Cats: Feline-Inspired Art and Artifacts Collection](https://www.si.edu/spotlight/art-cats) | [Futures in Space Collection](https://www.si.edu/spotlight/futures-space-exhibition) | [1967:  A Year in the Collections Collection](https://www.si.edu/spotlight/1967) | [Smithsonian Collections Highlights Collection](https://www.si.edu/spotlight/smithsonian-highlights) |
+
+
+Our data comes from the links in the table above, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
 
 Number of pieces by decade
 ===========================================================================
