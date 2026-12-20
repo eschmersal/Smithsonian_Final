@@ -81,13 +81,12 @@ Messing with Homepage:
 
 Number of pieces by decade
 ===========================================================================
-
 Inputs {.sidebar}
 -------------------------
 
 ```{r, echo=FALSE}
 inputPanel(
-   selectInput("na", label = "Include NA values?", 
+   selectInput("nadecade", label = "Include NA values?", 
               choices = c("Yes" =  TRUE, 
                           "No" = FALSE), 
               selected = "yes"), 
@@ -122,15 +121,30 @@ Column
 
 ```{r}
 renderPlot ({
- 
-smithsonian_tidy |>
-  filter(collection %in% input$collection_decade) |>
+  
+  
+if(input$nadecade == TRUE) {
+  smithsonian_tidy |>
+  #filter(collection %in% input$collection_decade) |>
   group_by(collection, decade) |>
   summarize(count = n())|>
   ggplot(aes(x= decade, y = count, fill = collection)) +
   geom_col(position = "stack", state="identity") +
   theme_light() +
   labs(title = "Number of pieces per decade")
+}
+  
+else{
+smithsonian_tidy |>
+  filter(collection %in% input$collection_decade, 
+         !is.na(decade_num)) |>
+  group_by(collection, decade) |>
+  summarize(count = n())|>
+  ggplot(aes(x= decade, y = count, fill = collection)) +
+  geom_col(position = "stack", state="identity") +
+  theme_light() +
+  labs(title = "Number of pieces per decade")
+}
 })
   
 ```
@@ -139,6 +153,9 @@ smithsonian_tidy |>
 
 Word Frequency over Time {data-orientation=rows}
 ==================================================
+
+
+
 
 Inputs {.sidebar}
 -------------------------
