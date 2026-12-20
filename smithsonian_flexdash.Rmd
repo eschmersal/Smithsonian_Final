@@ -18,6 +18,7 @@ library(viridis)
 library(ggthemes)
 library(shiny)
 library(viridis)
+library(gt)
 ```
 
 ```{r}
@@ -126,7 +127,7 @@ smithsonian_tidy |>
 
 
 
-Word Frequency over Time
+Word Frequency over Time {data-orientation=rows}
 ==================================================
 
 Inputs {.sidebar}
@@ -156,8 +157,10 @@ inputPanel(
 
 ```
 
-Column 
--------------------------
+Row
+------------------------
+
+### 
 
 ```{r, echo=FALSE}
 renderPlot({
@@ -235,6 +238,55 @@ smithsonian_words_freq_decade <- smithsonian_words |>
 }) 
 
 ```
+
+
+
+Row
+--------------------------------------------------
+### 
+Will add some description of graph here
+
+###
+
+```{r}
+smithsonian_words <- smithsonian_tidy |>
+  rename(text = name) |>
+  mutate(linenumber = row_number()) |>
+  unnest_tokens(word, text)
+
+
+smithsonian_words_freq_collection <- smithsonian_words |>
+  group_by(word, collection) |>
+  summarize(num_word = n()) |>
+  ungroup() |>
+  mutate(freq_word = num_word / sum(num_word))
+
+place3 <- c(1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3)
+
+
+collection_words <- smithsonian_words_freq_collection |>
+  anti_join(smart_stopwords) |> #Exclude stop words
+  filter(word != "NA") |>
+  arrange(desc(freq_word)) |>
+  group_by(collection) |>
+  slice_head(n = 3) |>
+  mutate(word_perc = freq_word*100,
+    round_freq = round(word_perc, 2),
+    word_then_freq = str_c(word, " (", round_freq, "%)")) |>
+  select(collection, word_then_freq) |>
+  tibble(place3) |>
+  pivot_wider(names_from = place3, values_from = word_then_freq) |>
+  mutate(common_words = str_c(`1`,", ", `2`, ", and ", `3`)) |>
+  select(collection, common_words) |>
+  rename(Collection = collection, 
+         `Three Most Common Words` = common_words)
+
+
+gt(collection_words) |>
+  tab_options(container.width = 500, container.height = 350)
+```
+
+
 
 
 
