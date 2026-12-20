@@ -142,7 +142,7 @@ inputPanel(
    selectInput("na", label = "Include NA values?", 
               choices = c("Yes" =  TRUE, 
                           "No" = FALSE), 
-              selected = "yes"), 
+              selected = TRUE), 
    checkboxGroupInput("type_freq", label = "What type of art do you want to include?", 
                      choices = c(
                         "All Objects" = "all objects",
@@ -165,73 +165,79 @@ Row
 ```{r, echo=FALSE}
 renderPlot({
 
-#Dealing with type input: (and word stuff) -------------------------
-#Separate name into one word per row, keeping all other information
-  
+#Dealing with type input: -------------------------
+
+#Get one word per row, keep all other information: 
 if("all objects" %in% input$type_freq){
-smithsonian_words <- smithsonian_tidy |>
-  rename(text = name) |>
-  mutate(linenumber = row_number()) |>
-  unnest_tokens(word, text)
+  
+  #Dealing with na, decade input: ------------------------
+  if(input$na == TRUE){
+    smithsonian_words <- smithsonian_tidy |>
+      filter(decade_num %in% input$slider[1] : input$slider[2] | is.na(decade_num)) |>
+      rename(text = name) |>
+      mutate(linenumber = row_number()) |>
+      unnest_tokens(word, text)
+  }
+  
+  else{
+    smithsonian_words <- smithsonian_tidy |>
+      filter(decade_num %in% input$slider[1] : input$slider[2]) |>
+      rename(text = name) |>
+      mutate(linenumber = row_number()) |>
+      unnest_tokens(word, text)
+  }
 }
   
 else{
-  smithsonian_words <- smithsonian_tidy |>
-  filter(type_group %in% input$type_freq) |>   ##FIX THIS input$type_freq
-  rename(text = name) |>
-  mutate(linenumber = row_number()) |>
-  unnest_tokens(word, text)
+  #Dealing with na, decade input: ------------------------
+  if(input$na == TRUE){
+    smithsonian_words <- smithsonian_tidy |>
+      filter(type_group %in% input$type_freq) |>   
+      filter(decade_num %in% input$slider[1] : input$slider[2] | is.na(decade_num)) |>
+      rename(text = name) |>
+      mutate(linenumber = row_number()) |>
+      unnest_tokens(word, text)
+  }
+  
+  else{
+    smithsonian_words <- smithsonian_tidy |>
+      filter(type_group %in% input$type_freq) |>   
+      filter(decade_num %in% input$slider[1] : input$slider[2] ) |>
+      rename(text = name) |>
+      mutate(linenumber = row_number()) |>
+      unnest_tokens(word, text)
+  }
+  
 }
-
-#Calculate frequency of each word
-smithsonian_words_freq <- smithsonian_words |>
-  group_by(word) |>
-  summarize(num_word = n()) |>
-  mutate(freq_word = num_word / sum(num_word))
+  
 
 #Calculate frequency of each word by decade
 smithsonian_words_freq_decade <- smithsonian_words |>
   group_by(word, decade) |>
   summarize(num_word = n()) |>
   ungroup() |>
-  mutate(freq_word = num_word / sum(num_word), 
-         decade_num = str_extract(decade, "[0-9]{4}"))
+  mutate(freq_word = num_word / sum(num_word))
 
-#Dealing with decade input: ---------------------------------------------
+
 #Creating Vector of Top Words: 
   words_n <- smithsonian_words_freq_decade |>
-  filter(decade_num %in% input$slider[1] : input$slider[2]) |>
   anti_join(smart_stopwords) |> #Exclude stop words
   slice_max(freq_word, n = 20, with_ties = FALSE) |>
   select(word) |>
   as_vector()
 
-#Dealing with NA Input--------------------------------------------------
-  
-  if(input$na == TRUE){
-  plot_ds <- smithsonian_words_freq_decade |>
-  anti_join(smart_stopwords) |> #Exclude stop words
-  filter(word != "NA") |>
-  filter(word %in% words_n) #Get top n words
-  }
-  
-  else{
-  plot_ds <- smithsonian_words_freq_decade |>
-  anti_join(smart_stopwords) |> #Exclude stop words
-  filter(word != "NA") |>
-  filter(word %in% words_n) |> #Get top n words
-  filter(decade != "NA")
-  }
-    
 
-#Creating plot------------------------------------------------------
-  plot_ds |>  
-  filter(decade_num %in% input$slider[1] : input$slider[2]) |>
+#Creating plot
+smithsonian_words_freq_decade |>
+  anti_join(smart_stopwords) |> #Exclude stop words
+  filter(word != "NA") |>
+  filter(word %in% words_n) |>  
   ggplot(aes(x = fct_reorder(word, freq_word, .fun = sum), y = freq_word, fill = decade)) +
     geom_col(position="stack", stat="identity") +
     coord_flip() +
     theme_light() +
     labs(title = str_glue("Top ", n_distinct(words_n), " words used in ", str_flatten(input$type_freq, collapse = " ", last = " and "), " by decade"), 
+         subtitle = "Frequncies calculations are based on selected medium and decades",
        x = "Word", 
        y = "Frequency of Word") +
   scale_y_continuous(labels = scales::percent)
@@ -284,6 +290,7 @@ collection_words <- smithsonian_words_freq_collection |>
 
 gt(collection_words) |>
   tab_options(container.width = 500, container.height = 350)
+#Table gives frequency out of all words used
 ```
 
 
