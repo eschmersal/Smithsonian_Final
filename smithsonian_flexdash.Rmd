@@ -124,6 +124,7 @@ inputPanel(
 Column 
 -------------------------
 
+What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). piece of music or peice
 
 ```{r}
 renderPlot ({
@@ -131,36 +132,37 @@ renderPlot ({
   
 if(input$nadecade == TRUE) {
   smithsonian_tidy |>
-  #filter(collection %in% input$collection_decade) |>
-  group_by(collection, decade) |>
-  summarize(count = n())|>
-  ggplot(aes(x= decade, y = count, fill = collection)) +
-  geom_col(position = "stack", state="identity") +
-  theme_light() +
-  labs(title = "Number of pieces per decade")
+    filter(collection %in% input$collection_decade) |>
+    group_by(collection, decade) |>
+    summarize(count = n())|>
+    ggplot(aes(x= decade, y = count, fill = collection)) +
+    geom_col(position = "stack", state="identity") +
+    theme_light() +
+    labs(title = "Number of peices per decade")
 }
   
 else{
-smithsonian_tidy |>
-  filter(collection %in% input$collection_decade, 
-         !is.na(decade_num)) |>
-  group_by(collection, decade) |>
-  summarize(count = n())|>
-  ggplot(aes(x= decade, y = count, fill = collection)) +
-  geom_col(position = "stack", state="identity") +
-  theme_light() +
-  labs(title = "Number of pieces per decade")
+  smithsonian_tidy |>
+    filter(collection %in% input$collection_decade, 
+           !is.na(decade_num)) |>
+    group_by(collection, decade) |>
+    summarize(count = n())|>
+    ggplot(aes(x= decade, y = count, fill = collection)) +
+    geom_col(position = "stack", state="identity") +
+    theme_light() +
+    labs(title = "Number of Pieces per Decade", 
+         )
 }
 })
   
 ```
 
 
+$\quad$ We choose to analyze by decade to include the most pieces. Some peices did not have exact years, but did have a range of posisble dates, or just information on the decade, so to include the most pieces we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to the 1967: A Year in the Collections, which soley contributes peices to the 1960s. However, the Song's of Love collection has the widest range and spans 400 years. We can also see that the 20th century is the most represented. 
+
 
 Word Frequency over Time {data-orientation=rows}
 ==================================================
-
-
 
 
 Inputs {.sidebar}
@@ -416,6 +418,67 @@ smithsonian_tidy |>
 
 
 
+
+Number of Pieces by Artist 
+===========================================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
+                     choices = c(
+                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
+                "American Women Artists" = "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment" = "Equal Rights Amendment", 
+                "Futures in Space" = "Futures in Space", 
+                "Signs of Spring" = "Signs of Spring", 
+                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
+              "Songs of Love" = "Songs of Love"), 
+              selected = c("1967: A Year in the Collections", 
+                "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment", 
+                "Futures in Space", 
+                "Signs of Spring", 
+                "Smithsonian Collections Highlights", 
+              "Songs of Love")
+                     ),
+  
+  checkboxGroupInput("type_in", label = "What type of art do you want to include?", 
+                     choices = c(
+                       "Painting" = "Painting", 
+                "Scultpure" = "Sculpture", 
+                "Collage" = "Collage", 
+                "Print" = "Print", 
+                "Photograph" = "Photograph", 
+                "Book" = "Book", 
+                "Card" = "card", 
+              "Graphic Design" = "graphic design"), 
+              selected = c(
+                       "Painting" = "Painting", 
+                "Scultpure" = "Sculpture", 
+                "Collage" = "Collage", 
+                "Print" = "Print", 
+                "Photograph" = "Photograph", 
+                "Book" = "Book", 
+                "Card" = "card", 
+              "Graphic Design" = "graphic design")
+                     )
+  )
+
+```
+
+
+
+
+Column 
+-------------------------
+
+
+
 ```{r}
 #I used this website to help me figure out the circle packing package, and I used stackexchange to help find the package : 
 #https://r-graph-gallery.com/circle-packing.html
@@ -463,6 +526,7 @@ girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
 #and this website to fix my weight_svg error when rendering: 
 #https://davidgohel.github.io/ggiraph/reference/girafe.html
 ```
+
 
 
 Type by Collection and Year 
