@@ -69,6 +69,16 @@ include_graphics("era.jpg")
 
 
 
+Messing with Homepage:
+============================================
+
+| Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists
+| ----------- | ----------- | ----------- | ----------- |
+| ![](spring.jpg){width=30%} | ![](era.jpg){width=30%} |![](love.jpg){width=30%} |![](women.jpg){width=30%} |
+
+
+
+
 Number of pieces by decade
 ===========================================================================
 
@@ -250,7 +260,12 @@ smithsonian_words_freq_decade |>
 Row
 --------------------------------------------------
 ### 
-Will add some description of graph here
+
+$\quad$ What do you call a peice of art? Do you mention the subject, the medium, or not name it at all? And how do naming conventions change over time? Explore all of these questions with the plot above! This plot shows how often a word is used in a title, and color codes by the decade of the title.
+
+$\quad$ Select what range of decades you wnat to include, if you want objects with an unknown creation decade, and the type of art. The frequency calculations will change as you play with these variables, as the proportions are based only on words that could be included.
+
+$\quad$ Notice that there is some bias in the top words based on the collections that were included. For example, spring, cat, and era being on top reflect the collections Signs of Spring, Artful Cats, and Equal Rights Amendment. To analyze this influence, reference the table on the right, which reports the top 3 words and their frequency for each collection.
 
 ###
 
@@ -279,8 +294,10 @@ collection_words <- smithsonian_words_freq_collection |>
   mutate(word_perc = freq_word*100,
     round_freq = round(word_perc, 2),
     word_then_freq = str_c(word, " (", round_freq, "%)")) |>
-  select(collection, word_then_freq) |>
+  select(collection, word_then_freq, freq_word) |>
   tibble(place3) |>
+  arrange(desc(freq_word))|>
+  select(-freq_word) |>
   pivot_wider(names_from = place3, values_from = word_then_freq) |>
   mutate(common_words = str_c(`1`,", ", `2`, ", and ", `3`)) |>
   select(collection, common_words) |>
@@ -499,10 +516,4 @@ smithsonian_tidy |>
 })
   
 ```
-
-
-
-
-
-
 
