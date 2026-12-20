@@ -124,6 +124,7 @@ inputPanel(
 Column 
 -------------------------
 
+What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side).
 
 ```{r}
 renderPlot ({
@@ -131,36 +132,36 @@ renderPlot ({
   
 if(input$nadecade == TRUE) {
   smithsonian_tidy |>
-  #filter(collection %in% input$collection_decade) |>
-  group_by(collection, decade) |>
-  summarize(count = n())|>
-  ggplot(aes(x= decade, y = count, fill = collection)) +
-  geom_col(position = "stack", state="identity") +
-  theme_light() +
-  labs(title = "Number of pieces per decade")
+    filter(collection %in% input$collection_decade) |>
+    group_by(collection, decade) |>
+    summarize(count = n())|>
+    ggplot(aes(x= decade, y = count, fill = collection)) +
+    geom_col(position = "stack", state="identity") +
+    theme_light() +
+    labs(title = "Number of pieces per decade")
 }
   
 else{
-smithsonian_tidy |>
-  filter(collection %in% input$collection_decade, 
-         !is.na(decade_num)) |>
-  group_by(collection, decade) |>
-  summarize(count = n())|>
-  ggplot(aes(x= decade, y = count, fill = collection)) +
-  geom_col(position = "stack", state="identity") +
-  theme_light() +
-  labs(title = "Number of pieces per decade")
+  smithsonian_tidy |>
+    filter(collection %in% input$collection_decade, 
+           !is.na(decade_num)) |>
+    group_by(collection, decade) |>
+    summarize(count = n())|>
+    ggplot(aes(x= decade, y = count, fill = collection)) +
+    geom_col(position = "stack", state="identity") +
+    theme_light() +
+    labs(title = "Number of pieces per decade")
 }
 })
   
 ```
 
 
+$\quad$ We choose to analyze by decade to include the most pieces. Some peices did not have exact years, but did have a range of posisble dates, or just information on the decade, so to include the most pieces we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to the 1967: A Year in the Collections, which soley contributes peices to the 1960s. However, the Song's of Love collection has the widest range and spans 400 years. We can also see that the 20th century is the most represented. 
+
 
 Word Frequency over Time {data-orientation=rows}
 ==================================================
-
-
 
 
 Inputs {.sidebar}
