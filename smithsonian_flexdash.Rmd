@@ -124,7 +124,7 @@ inputPanel(
 Column 
 -------------------------
 
-What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side).
+What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). piece of music or peice
 
 ```{r}
 renderPlot ({
@@ -138,7 +138,7 @@ if(input$nadecade == TRUE) {
     ggplot(aes(x= decade, y = count, fill = collection)) +
     geom_col(position = "stack", state="identity") +
     theme_light() +
-    labs(title = "Number of pieces per decade")
+    labs(title = "Number of peices per decade")
 }
   
 else{
@@ -150,7 +150,8 @@ else{
     ggplot(aes(x= decade, y = count, fill = collection)) +
     geom_col(position = "stack", state="identity") +
     theme_light() +
-    labs(title = "Number of pieces per decade")
+    labs(title = "Number of Pieces per Decade", 
+         )
 }
 })
   
