@@ -66,6 +66,66 @@ include_graphics("spring.jpg")
 include_graphics("era.jpg") 
 ```
 
+
+
+Number of pieces by decade
+===========================================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+   selectInput("na", label = "Include NA values?", 
+              choices = c("Yes" =  TRUE, 
+                          "No" = FALSE), 
+              selected = "yes"), 
+  checkboxGroupInput("collection_decade", label = "What Collections do you want to include?", 
+                     choices = c(
+                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
+                "American Women Artists" = "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment" = "Equal Rights Amendment", 
+                "Futures in Space" = "Futures in Space", 
+                "Signs of Spring" = "Signs of Spring", 
+                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
+              "Songs of Love" = "Songs of Love"), 
+              selected = c("1967: A Year in the Collections", 
+                "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment", 
+                "Futures in Space", 
+                "Signs of Spring", 
+                "Smithsonian Collections Highlights", 
+              "Songs of Love")
+                     ))
+
+```
+
+
+
+
+Column 
+-------------------------
+
+
+```{r}
+renderPlot ({
+ 
+smithsonian_tidy |>
+  filter(collection %in% input$collection_decade) |>
+  group_by(collection, decade) |>
+  summarize(count = n())|>
+  ggplot(aes(x= decade, y = count, fill = collection)) +
+  geom_col(position = "stack", state="identity") +
+  theme_light() +
+  labs(title = "Number of pieces per decade")
+})
+  
+```
+
+
+
 Word Frequency over Time
 ==================================================
 
@@ -75,24 +135,25 @@ Inputs {.sidebar}
 ```{r, echo=FALSE}
 inputPanel(
    sliderInput( 
-    "slider", "Decade", min = 1610, max = 2020, 
-    value = c(1610, 2020), step = 10 
+    "slider", "What decades do you want to include?", min = 1610, max = 2020, 
+    value = c(1610, 2020), step = 10, sep = "" 
   ), 
    selectInput("na", label = "Include NA values?", 
               choices = c("Yes" =  TRUE, 
                           "No" = FALSE), 
               selected = "yes"), 
-  checkboxGroupInput("type", label = "Type of object", 
-              choices = c(
-                "All Objects" = "all objects", 
-                "Paintings" = "paintings", 
-                "Drawings" = "drawings", 
-                "Prints" = "prints", 
-                "Photos" = "photos"
-                ), selected = "all objects")
+   checkboxGroupInput("type_freq", label = "What type of art do you want to include?", 
+                     choices = c(
+                        "All Objects" = "all objects",
+                       "Painting" = "paintings", 
+                       "Drawing" = "drawings", 
+                       "Print" = "prints",
+                "Scultpure" = "Sculpture", 
+              "Graphic Design" = "graphic design"), 
+              selected = c("all objects")
+                     )
 )
 
-#MAKE THIS BETTER: FCT TYPE TO GET MORE DEFINED CATEGORIES
 ```
 
 Column 
@@ -104,7 +165,7 @@ renderPlot({
 #Dealing with type input: (and word stuff) -------------------------
 #Separate name into one word per row, keeping all other information
   
-if("all objects" %in% input$type){
+if("all objects" %in% input$type_freq){
 smithsonian_words <- smithsonian_tidy |>
   rename(text = name) |>
   mutate(linenumber = row_number()) |>
@@ -113,7 +174,7 @@ smithsonian_words <- smithsonian_tidy |>
   
 else{
   smithsonian_words <- smithsonian_tidy |>
-  filter(type_group %in% input$type) |>
+  filter(type_group %in% input$type_freq) |>   ##FIX THIS input$type_freq
   rename(text = name) |>
   mutate(linenumber = row_number()) |>
   unnest_tokens(word, text)
@@ -167,71 +228,13 @@ smithsonian_words_freq_decade <- smithsonian_words |>
     geom_col(position="stack", stat="identity") +
     coord_flip() +
     theme_light() +
-    labs(title = str_glue("Top ", n_distinct(words_n), " words used in ", str_flatten(input$type, collapse = " ", last = " and "), " by decade"), 
+    labs(title = str_glue("Top ", n_distinct(words_n), " words used in ", str_flatten(input$type_freq, collapse = " ", last = " and "), " by decade"), 
        x = "Word", 
        y = "Frequency of Word") +
   scale_y_continuous(labels = scales::percent)
 }) 
 
 ```
-
-
-Number of pieces by decade
-===========================================================================
-
-Inputs {.sidebar}
--------------------------
-
-```{r, echo=FALSE}
-inputPanel(
-   selectInput("na", label = "Include NA values?", 
-              choices = c("Yes" =  TRUE, 
-                          "No" = FALSE), 
-              selected = "yes"), 
-  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
-                     choices = c(
-                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
-                "American Women Artists" = "American Women Artists", 
-                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
-                "Equal Rights Amendment" = "Equal Rights Amendment", 
-                "Futures in Space" = "Futures in Space", 
-                "Signs of Spring" = "Signs of Spring", 
-                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
-              "Songs of Love" = "Songs of Love"), 
-              selected = c("1967: A Year in the Collections", 
-                "American Women Artists", 
-                "Artful Cats: Feline-Inspired Art and Artifacts", 
-                "Equal Rights Amendment", 
-                "Futures in Space", 
-                "Signs of Spring", 
-                "Smithsonian Collections Highlights", 
-              "Songs of Love")
-                     ))
-
-```
-
-
-
-
-Column 
--------------------------
-
-
-```{r}
-renderPlot ({
- 
-smithsonian_tidy |>
-  filter(collection %in% input$collection_in) |>
-  group_by(collection, decade) |>
-  summarize(count = n())|>
-  ggplot(aes(x= decade, y = count, fill = collection)) +
-  geom_col(position = "stack", state="identity") +
-  theme_light() +
-  labs(title = "Number of pieces per decade")
-})
-  
-```
-
 
 
 
