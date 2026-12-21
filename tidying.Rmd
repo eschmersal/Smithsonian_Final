@@ -1,6 +1,8 @@
 ---
 title: "tidying"
 output: html_document
+editor_options: 
+  chunk_output_type: console
 ---
 
 ```{r}
@@ -21,31 +23,54 @@ smithsonian_untidy <- read_csv("smithsonian_untidy.csv")
 
 smithsonian_tidy <- smithsonian_untidy |>
   mutate(name = str_remove_all(name, "\\n +"),
-         artist = str_remove_all(artist, "\\d"),
-         artist = str_remove(artist, "born.*"), 
-         artist = str_remove(artist, "[A-Za-z]{3} *- *[A-Za-z]{3}"), 
-         artist = str_remove(artist, "active.*"),
-         artist = str_remove(artist, ", b.*$"), 
-         artist = ifelse(str_detect(artist, "Museum|Organization") == T, 
+         artist1 = ifelse(artist == "Robert Jackson Ellison, 1945 - 6 Mar 1968", "Robert Jackson Ellison", 
+                          ifelse(artist == "Bjorn P. Egeli, 15 Nov 1900 - 1984", "Bjorn P. Egeli", 
+                                 ifelse(artist == "William S. Elwell, 1810 - 12 Aug 1881", "William S. Elwell", 
+                                        ifelse(artist == "Albert W. Hampson, 1910 - 21 Feb 1990", "Albert W. Hampson", 
+                                               ifelse(artist == "Bill Charmatz, 1925 - 11 Sep 2005", "Bill Charmatz", 
+                                                      ifelse(artist == "Bernard Safran, 1924 - 17 Oct 1995", "Bernard Safran", artist)))))),
+         artist1 = str_remove_all(artist1, "\\d"),
+         artist1 = str_remove(artist1, "born.*"), 
+         artist1 = str_remove(artist1, " [A-Za-z]{3} *- *[A-Za-z]{3} "), #For month ranges
+         artist1 = str_remove(artist1, "active.*"),
+         artist1 = str_remove(artist1, ", b.*$"), 
+         artist1 = ifelse(str_detect(artist1, "Museum|Organization") == T, 
                          artist, 
-                         str_remove(artist, "American")),
-         artist = str_remove(artist, "Zeeland.*$"),
-         artist = str_remove(artist, "founded.*$"), 
-         artist = str_remove(artist, "Italian.*$"),
-         artist = str_remove(artist, "Israeli.*$"),
-         artist = str_remove(artist, " ca\\..*$"),
-         artist = str_remove(artist, "Irish.*$"),
-         artist = str_remove(artist, "French.*$"),
-         artist = str_remove(artist, "London.*$"),
-         artist = str_remove(artist, "Bulgad.*$"),
-         artist = str_remove(artist, "\\(late.*$"),
-         artist = str_remove(artist, "\\(Huntington.*$"),
-         artist = str_remove(artist, "USA.*$"),
-         artist = str_remove(artist, "[ ,-]*$"))
+                         str_remove(artist1, "American")),
+         artist1 = str_remove(artist1, "Zeeland.*$"),
+         artist1 = str_remove(artist1, "founded.*$"), 
+         artist1 = str_remove(artist1, "Italian.*$"),
+         artist1 = str_remove(artist1, "Israeli.*$"),
+         artist1 = str_remove(artist1, " ca\\..*$"),
+         artist1 = str_remove(artist1, "Irish.*$"),
+         artist1 = str_remove(artist1, "French.*$"),
+         artist1 = str_remove(artist1, "London.*$"),
+         artist1 = str_remove(artist1, "Bulgad.*$"),
+         artist1 = str_remove(artist1, "Belgian.*$"),
+         artist1 = str_remove(artist1, "Spanish.*$"),
+         artist1 = str_remove(artist1, "Dutch.*$"),
+         artist1 = str_remove(artist1, "German.*$"),
+         artist1 = str_remove(artist1, "British.*$"),
+         artist1 = str_remove(artist1, "France.*$"),
+         artist1 = str_remove(artist1, "Czech.*$"),
+         artist1 = str_remove(artist1, "Flemish.*$"),
+         artist1 = str_remove(artist1, "called.*$"),
+         artist1 = str_remove(artist1, ", - Mar$"),
+         artist1 = str_remove(artist1, "New York, NY"),
+         artist1 = str_remove(artist1, "Los Angeles, Calif.*$"), 
+         artist1 = str_remove(artist1, "\\(late.*$"), 
+         artist1 = str_remove(artist1, "\\(Huntington.*$"),
+         artist1 = str_remove(artist1, "USA.*$"),
+         artist1 = str_remove(artist1, ", , –$"), 
+         artist1 = str_remove(artist1, "[?(); ,\\-]*$"), 
+         artist1 = ifelse(artist == "Frances Foy, born Chicago, IL 1890-died Chicago, IL 1963", "Frances Foy", artist1), 
+         artist = artist1)|>
+  select(-artist1)
+
 
 #Tidy date column by creating new variables, exact_year (year of creation) and approx_year (includes less strict year information)
 
-smithsonian_tidy <- smithsonian_tidy |>
+smithsonian_tidy_in_progress <- smithsonian_tidy |>
   mutate(exact_year = ifelse(str_detect(date, c("[Ee]arly|[Mm]id|[Ll]ate|ca[\\. ]|c\\.|\\d\\d\\d0s")) == T, 
                              NA, 
                              ifelse(str_detect(date, "\\d\\d\\d\\d$") == T,
@@ -53,6 +78,11 @@ smithsonian_tidy <- smithsonian_tidy |>
                                     str_extract(date, "\\d\\d\\d\\d"))),
          approx_year = ifelse(str_detect(date, c("[Ee]arly|[Mm]id|[Ll]ate|[Cc]entury|ca[\\. ]|c\\.|\\d\\d\\d0s")) == T, date, exact_year))
 
+
+#DIMENSION STUFF NOT DONE YET
+smithsonian_tidy <- smithsonian_tidy |>
+  mutate(dimension1 = str_extract(dimension, "[1-9\\./\\\\ ]{1,} *[a-z][a-z] *x *[1-9\\.] *[a-z][a-z]")) |>
+  select(dimension, dimension1)
 
 write_csv(smithsonian_tidy, "smithsonian_tidy.csv")
 
