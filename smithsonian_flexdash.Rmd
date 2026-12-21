@@ -307,7 +307,7 @@ smithsonian_words_freq_collection <- smithsonian_words |>
   ungroup() |>
   mutate(freq_word = num_word / sum(num_word))
 
-place3 <- c(1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3)
+place3 <- c(1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3)
 
 
 collection_words <- smithsonian_words_freq_collection |>
