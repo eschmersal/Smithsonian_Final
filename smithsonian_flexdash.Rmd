@@ -1,6 +1,8 @@
 ---
 title: "Smithsonian Flexdashboard"
-output: flexdashboard::flex_dashboard
+output: 
+  flexdashboard::flex_dashboard:
+    theme: cosmo
 runtime: shiny
 editor_options: 
   chunk_output_type: console
@@ -44,31 +46,33 @@ smithsonian_tidy <- smithsonian_tidy |>
 Home page{data-orientation=rows}
 ================================================================
 
-Row
+Row{data-height=190}
 --------------------------------------
 
-```{r  fig.width = 2, fig.height = 4}
+### 
+```{r  fig.width = 2, fig.height = 2}
 include_graphics("smithsonianlogo.png")
 ```
 
-### Authors
 
-Emily Schmersal and Lydia Miller
+###
+
+**Authors** Emily Schmersal and Lydia Miller
 
 
-### Introduction
+**Introduction**
 
 $\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scraped information from 10 collections, which are described in the table below. Some of the information we scraped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and piece dimensions. 
 
 
-### Data Source and Code
+**Data Source and Code**
 
 Our data comes from the links in the table above, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
-
 
 Row
 ---------------------------------------------
 
+### 
 
 | Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists| Artful Cats: Feline-Inspired Art and Artifacts | 
 | ----------- | ----------- | ----------- | ----------- |----------- | 
@@ -76,14 +80,12 @@ Row
 | [Signs of Spring Collection](https://www.si.edu/spotlight/springtime) | [Equal Rights Amendment Collection](https://www.si.edu/spotlight/era) | [Songs of Love Collection](https://www.si.edu/spotlight/love-and-music) | [American Women Artists Collection](https://www.si.edu/spotlight/women-artists) | [Artful Cats: Feline-Inspired Art and Artifacts Collection](https://www.si.edu/spotlight/art-cats) | 
 
 
-Row
---------------------------------------------
-
-
 | Futures in Space | 1967:  A Year in the Collections | Smithsonian Collections Highlights | Hats Off to These Pieces | Things That Scare Us: Our Favorite Spooky Collection Items | 
 | ----------- | ----------- | ----------- | ----------- |----------- |
 | ![](space.jpg){width=80%} | ![](1967.jpg){width=80%} | ![](highlights.jpg){width=80%} | ![](hats.jpg){width=80%} | ![](scare.jpg){width=80%} | 
 | [Futures in Space Collection](https://www.si.edu/spotlight/futures-space-exhibition) | [1967:  A Year in the Collections Collection](https://www.si.edu/spotlight/1967) | [Smithsonian Collections Highlights Collection](https://www.si.edu/spotlight/smithsonian-highlights) | [Hats Off to These Pieces](https://www.si.edu/spotlight/hats-on-art) | [Things That Scare Us: Our Favorite Spooky Collection Items](https://www.si.edu/spotlight/things-that-scare-us) |
+
+
 
 
 
@@ -130,7 +132,6 @@ inputPanel(
 Column 
 -------------------------
 
-What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). 
 
 ```{r}
 renderPlot ({
@@ -166,6 +167,7 @@ else{
   
 ```
 
+$\quad$ What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). 
 
 $\quad$ We choose to analyze by decade to include the most pieces. Some pieces did not have exact years, but did have a range of possible dates, or just information on the decade, so to include the most pieces we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to the 1967: A Year in the Collections, which solely contributes pieces to the 1960s. However, the Things That Scare Us and Songs of Love collections have the widest ranges and span around 500 and 400 years respectively. We can also see that the 20th century is the most represented. 
 
