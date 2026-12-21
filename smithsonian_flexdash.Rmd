@@ -140,30 +140,30 @@ renderPlot ({
 if(input$nadecade == TRUE) {
   smithsonian_tidy |>
     filter(collection %in% input$collection_decade) |>
-    group_by(collection, decade) |>
-    summarize(count = n())|>
-    ggplot(aes(x= decade, y = count, fill = collection)) +
-    geom_col(position = "stack", state="identity") +
+    ggplot(aes(x= as.numeric(decade_num), fill = collection)) +
+    geom_histogram(binwidth = 10, center = 1965) +
     theme_light() +
     labs(title = "Number of Pieces per Decade", 
          x = "Decade", 
          y = "Number of Pieces", 
-         fill = "Collection")
+         fill = "Collection") +
+    theme(legend.position = c(.12, .68))
 }
   
 else{
   smithsonian_tidy |>
     filter(collection %in% input$collection_decade, 
            !is.na(decade_num)) |>
-    group_by(collection, decade) |>
-    summarize(count = n())|>
-    ggplot(aes(x= decade, y = count, fill = collection)) +
-    geom_col(position = "stack", state="identity") +
+    ggplot(aes(x= as.numeric(decade_num), fill = collection)) +
+    geom_histogram(binwidth = 10) +
     theme_light() +
-    labs(title = "Number of Pieces per Decade", 
-         )
+    labs(title = "Number of Pieces per Decade"
+         ) +
+    theme(legend.position = c(.12, .68))
 }
 })
+
+
   
 ```
 
