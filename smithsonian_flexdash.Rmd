@@ -41,11 +41,33 @@ smithsonian_tidy <- smithsonian_tidy |>
 ```
 
 
-Home page
+Home page{data-orientation=rows}
 ================================================================
 
-$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scraped information from 10 collections, which are described in the table below. Some of the information we scraped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and dimensions over time. 
+Row
+--------------------------------------
 
+```{r  fig.width = 2, fig.height = 4}
+include_graphics("smithsonianlogo.png")
+```
+
+### Authors
+
+Emily Schmersal and Lydia Miller
+
+
+### Introduction
+
+$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scraped information from 10 collections, which are described in the table below. Some of the information we scraped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and piece dimensions. 
+
+
+### Data Source and Code
+
+Our data comes from the links in the table above, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
+
+
+Row
+---------------------------------------------
 
 
 | Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists| Artful Cats: Feline-Inspired Art and Artifacts | 
@@ -54,13 +76,17 @@ $\quad$ To create this interactive flexdashboard, we used data from the Smithson
 | [Signs of Spring Collection](https://www.si.edu/spotlight/springtime) | [Equal Rights Amendment Collection](https://www.si.edu/spotlight/era) | [Songs of Love Collection](https://www.si.edu/spotlight/love-and-music) | [American Women Artists Collection](https://www.si.edu/spotlight/women-artists) | [Artful Cats: Feline-Inspired Art and Artifacts Collection](https://www.si.edu/spotlight/art-cats) | 
 
 
+Row
+--------------------------------------------
+
 
 | Futures in Space | 1967:  A Year in the Collections | Smithsonian Collections Highlights | Hats Off to These Pieces | Things That Scare Us: Our Favorite Spooky Collection Items | 
 | ----------- | ----------- | ----------- | ----------- |----------- |
 | ![](space.jpg){width=80%} | ![](1967.jpg){width=80%} | ![](highlights.jpg){width=80%} | ![](hats.jpg){width=80%} | ![](scare.jpg){width=80%} | 
 | [Futures in Space Collection](https://www.si.edu/spotlight/futures-space-exhibition) | [1967:  A Year in the Collections Collection](https://www.si.edu/spotlight/1967) | [Smithsonian Collections Highlights Collection](https://www.si.edu/spotlight/smithsonian-highlights) | [Hats Off to These Pieces](https://www.si.edu/spotlight/hats-on-art) | [Things That Scare Us: Our Favorite Spooky Collection Items](https://www.si.edu/spotlight/things-that-scare-us) |
 
-Our data comes from the links in the table above, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
+
+
 
 Number of pieces by decade
 ===========================================================================
