@@ -21,6 +21,7 @@ library(ggthemes)
 library(shiny)
 library(viridis)
 library(gt)
+library(knitr)
 ```
 
 ```{r}
@@ -97,10 +98,6 @@ Inputs {.sidebar}
 
 ```{r, echo=FALSE}
 inputPanel(
-   selectInput("nadecade", label = "Include NA values?", 
-              choices = c("Yes" =  TRUE, 
-                          "No" = FALSE), 
-              selected = "yes"), 
   checkboxGroupInput("collection_decade", label = "What Collections do you want to include?", 
                      choices = c(
                        "1967: A Year in the Collections" = "1967: A Year in the Collections", 
@@ -137,7 +134,7 @@ Column
 renderPlot ({
   
   
-if(input$nadecade == TRUE) {
+
   smithsonian_tidy |>
     filter(collection %in% input$collection_decade) |>
     ggplot(aes(x= as.numeric(decade_num), fill = collection)) +
@@ -148,21 +145,8 @@ if(input$nadecade == TRUE) {
          y = "Number of Pieces", 
          fill = "Collection") +
     theme(legend.position = c(.12, .68))
-}
-  
-else{
-  smithsonian_tidy |>
-    filter(collection %in% input$collection_decade, 
-           !is.na(decade_num)) |>
-    ggplot(aes(x= as.numeric(decade_num), fill = collection)) +
-    geom_histogram(binwidth = 10) +
-    theme_light() +
-    labs(title = "Number of Pieces per Decade"
-         ) +
-    theme(legend.position = c(.12, .68))
-}
 })
-
+  
 
   
 ```
