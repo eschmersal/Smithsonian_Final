@@ -62,12 +62,12 @@ include_graphics("smithsonianlogo.png")
 
 **Introduction**
 
-$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scraped information from 10 collections, which are described in the table below. Some of the information we scraped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and piece dimensions. 
+$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scraped information from 10 collections, which are described in the table below. Some of the information we scraped about each piece includes the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs, you will be able to explore how these variables interact together, the trends in the Smithsonian collection, and how these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common media, collected artists, and piece dimensions. 
 
 
 **Data Source and Code**
 
-Our data comes from the links in the table above, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
+Our data comes from the links in the table below, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
 
 Row
 ---------------------------------------------
@@ -167,9 +167,9 @@ else{
   
 ```
 
-$\quad$ What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). 
+$\quad$ What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right-hand side). 
 
-$\quad$ We choose to analyze by decade to include the most pieces. Some pieces did not have exact years, but did have a range of possible dates, or just information on the decade, so to include the most pieces we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to the 1967: A Year in the Collections, which solely contributes pieces to the 1960s. However, the Things That Scare Us and Songs of Love collections have the widest ranges and span around 500 and 400 years respectively. We can also see that the 20th century is the most represented. 
+$\quad$ We choose to analyze by decade to include the most pieces. Some pieces did not have exact years, but did have a range of possible dates, or just information on the decade, so to include the most pieces, we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to 1967: A Year in the Collections, which solely contributes pieces to the 1960s. However, the Things That Scare Us and Songs of Love collections have the widest ranges and span around 500 and 400 years, respectively. We can also see that the 20th century is the most represented. 
 
 
 Word Frequency over Time {data-orientation=rows}
@@ -601,7 +601,7 @@ smithsonian_tidy |>
   facet_wrap(~type) + 
     geom_smooth(se = FALSE) + 
   theme_light() +
-  labs(title = "Number of Pieces per Decade", 
+  labs(title = "Area of Pieces over Time", 
        x = "Year", 
        y = "Area (cm^2)",
        color = "Collection")
