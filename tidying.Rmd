@@ -79,10 +79,19 @@ smithsonian_tidy <- smithsonian_tidy |>
          approx_year = ifelse(str_detect(date, c("[Ee]arly|[Mm]id|[Ll]ate|[Cc]entury|ca[\\. ]|c\\.|\\d\\d\\d0s")) == T, date, exact_year))
 
 
-#DIMENSION STUFF NOT DONE YET
-smithsonian_tidy_in_progress <- smithsonian_tidy |>
-  mutate(dimension1 = str_extract(dimension, "[1-9\\./\\\\ ]{1,} *[a-z][a-z] *x *[1-9\\.] *[a-z][a-z]")) |>
-  select(dimension, dimension1)
+#Tidying up the dimensions
+smithsonian_tidy <- smithsonian_tidy |>
+  mutate(
+         dimension1 = str_remove(dimension, "^[A-Za-z/: ]*"),
+         dimension_full = str_extract(dimension1, "[1-90\\./\\\\ ]{1,} *(cm){0,2} *[x×] *[1-90\\./\\\\ ]{1,} *(cm){0,2} *[x×]* *[1-90\\./\\\\ ]* *(cm)"), #Get full dimensions in cm
+         dimension_1 = str_extract(dimension_full, "[1-90\\./\\\\ ]{1,} *(cm){0,2} *[x×]"),
+         dimension_1 = round(parse_number(dimension_1), 2),
+         dimension_2 = str_extract(dimension_full, "[x×] *[1-90\\./\\\\ ]{1,} *(cm){0,2}"),
+         dimension_2 = round(parse_number(dimension_2), 2),
+         area_cm2 = dimension_1*dimension_2) |>
+  select(-dimension1, -dimension_1, -dimension_2)
+
+ 
 
 write_csv(smithsonian_tidy, "smithsonian_tidy.csv")
 
