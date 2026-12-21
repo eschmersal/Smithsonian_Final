@@ -41,47 +41,24 @@ smithsonian_tidy <- smithsonian_tidy |>
 ```
 
 
-Home page:
+Home page
 ================================================================
-Landing page! Idk if we need this or not
 
-Column {data-width = 200}
--------------------------
-
-```{r  fig.width = 4, fig.height = 4}
-library(knitr)
-include_graphics("love.jpg") 
-
-include_graphics("women.jpg") 
-```
+$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scraped information from 10 collections, which are described in the table below. Some of the information we scraped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and dimensions over time. 
 
 
 
-Column {data-width = 200}
--------------------------
-
-```{r  fig.width = 4, fig.height = 4}
-library(knitr)
-include_graphics("spring.jpg") 
-
-include_graphics("era.jpg") 
-```
+| Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists| Artful Cats: Feline-Inspired Art and Artifacts | 
+| ----------- | ----------- | ----------- | ----------- |----------- | 
+| ![](spring.jpg){width=80%} | ![](era.jpg){width=80%} |![](love.jpg){width=80%} |![](women.jpg){width=70%} | ![](cats.jpg){width=80%} | 
+| [Signs of Spring Collection](https://www.si.edu/spotlight/springtime) | [Equal Rights Amendment Collection](https://www.si.edu/spotlight/era) | [Songs of Love Collection](https://www.si.edu/spotlight/love-and-music) | [American Women Artists Collection](https://www.si.edu/spotlight/women-artists) | [Artful Cats: Feline-Inspired Art and Artifacts Collection](https://www.si.edu/spotlight/art-cats) | 
 
 
 
-Messing with Homepage:
-============================================
-
-
-$\quad$ To create this interactive flexdashboard, we used data from the Smithsonian. We scrapped information from 8 collections, which are described in the table below. Some of the information we scrapped about each piece include the title, artist/creator, time of creation, medium, collection, and the dimensions. In the following tabs you will be able to explore how these variables interact together, what are the trends in the Smithsonian collection, and have these trends changed over time. Specifically, explore what time periods have been most collected, what words are used in titles, common mediums, collected artists, and dimensions over time. 
-
-
-
-| Signs of Spring | Equal Rights Amendment | Songs of Love | American Women Artists| Artful Cats: Feline-Inspired Art and Artifacts | Futures in Space | 1967:  A Year in the Collections | Smithsonian Collections Highlights |
-| ----------- | ----------- | ----------- | ----------- |----------- | ----------- | ----------- | ----------- |
-| ![](spring.jpg){width=80%} | ![](era.jpg){width=80%} |![](love.jpg){width=80%} |![](women.jpg){width=70%} | picture | picture | picture | picture |
-| [Signs of Spring Collection](https://www.si.edu/spotlight/springtime) | [Equal Rights Amendment Collection](https://www.si.edu/spotlight/era) | [Songs of Love Collection](https://www.si.edu/spotlight/love-and-music) | [American Women Artists Collection](https://www.si.edu/spotlight/women-artists) | [Artful Cats: Feline-Inspired Art and Artifacts Collection](https://www.si.edu/spotlight/art-cats) | [Futures in Space Collection](https://www.si.edu/spotlight/futures-space-exhibition) | [1967:  A Year in the Collections Collection](https://www.si.edu/spotlight/1967) | [Smithsonian Collections Highlights Collection](https://www.si.edu/spotlight/smithsonian-highlights) |
-
+| Futures in Space | 1967:  A Year in the Collections | Smithsonian Collections Highlights | Hats Off to These Pieces | Things That Scare Us: Our Favorite Spooky Collection Items | 
+| ----------- | ----------- | ----------- | ----------- |----------- |
+| ![](space.jpg){width=80%} | ![](1967.jpg){width=80%} | ![](highlights.jpg){width=80%} | ![](hats.jpg){width=80%} | ![](scare.jpg){width=80%} | 
+| [Futures in Space Collection](https://www.si.edu/spotlight/futures-space-exhibition) | [1967:  A Year in the Collections Collection](https://www.si.edu/spotlight/1967) | [Smithsonian Collections Highlights Collection](https://www.si.edu/spotlight/smithsonian-highlights) | [Hats Off to These Pieces](https://www.si.edu/spotlight/hats-on-art) | [Things That Scare Us: Our Favorite Spooky Collection Items](https://www.si.edu/spotlight/things-that-scare-us) |
 
 Our data comes from the links in the table above, and you can find our original datasets and code for this applet [here](https://github.com/eschmersal/Smithsonian_Final/tree/main).
 
@@ -105,7 +82,9 @@ inputPanel(
                 "Futures in Space" = "Futures in Space", 
                 "Signs of Spring" = "Signs of Spring", 
                 "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
-              "Songs of Love" = "Songs of Love"), 
+              "Songs of Love" = "Songs of Love", 
+              "Hats Off to These Pieces" = "Hats Off to These Pieces", 
+              "Things That Scare Us: Our Favorite Spooky Collection Items" = "Things That Scare Us: Our Favorite Spooky Collection Items"), 
               selected = c("1967: A Year in the Collections", 
                 "American Women Artists", 
                 "Artful Cats: Feline-Inspired Art and Artifacts", 
@@ -113,7 +92,8 @@ inputPanel(
                 "Futures in Space", 
                 "Signs of Spring", 
                 "Smithsonian Collections Highlights", 
-              "Songs of Love")
+              "Songs of Love", "Hats Off to These Pieces", 
+              "Things That Scare Us: Our Favorite Spooky Collection Items")
                      ))
 
 ```
@@ -124,7 +104,7 @@ inputPanel(
 Column 
 -------------------------
 
-What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). piece of music or peice
+What time periods are most represented in the Smithsonian? Does this change by collection? Explore some of these questions with the graph below! Pick which collections you want to investigate, and if you want to include pieces whose creation date is unknown (this will appear as an NA bar on the right hand side). 
 
 ```{r}
 renderPlot ({
@@ -138,7 +118,10 @@ if(input$nadecade == TRUE) {
     ggplot(aes(x= decade, y = count, fill = collection)) +
     geom_col(position = "stack", state="identity") +
     theme_light() +
-    labs(title = "Number of peices per decade")
+    labs(title = "Number of Pieces per Decade", 
+         x = "Decade", 
+         y = "Number of Pieces", 
+         fill = "Collection")
 }
   
 else{
@@ -158,7 +141,7 @@ else{
 ```
 
 
-$\quad$ We choose to analyze by decade to include the most pieces. Some peices did not have exact years, but did have a range of posisble dates, or just information on the decade, so to include the most pieces we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to the 1967: A Year in the Collections, which soley contributes peices to the 1960s. However, the Song's of Love collection has the widest range and spans 400 years. We can also see that the 20th century is the most represented. 
+$\quad$ We choose to analyze by decade to include the most pieces. Some pieces did not have exact years, but did have a range of possible dates, or just information on the decade, so to include the most pieces we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to the 1967: A Year in the Collections, which solely contributes pieces to the 1960s. However, the Things That Scare Us and Songs of Love collections have the widest ranges and span around 500 and 400 years respectively. We can also see that the 20th century is the most represented. 
 
 
 Word Frequency over Time {data-orientation=rows}
@@ -286,9 +269,9 @@ Row
 --------------------------------------------------
 ### 
 
-$\quad$ What do you call a peice of art? Do you mention the subject, the medium, or not name it at all? And how do naming conventions change over time? Explore all of these questions with the plot above! This plot shows how often a word is used in a title, and color codes by the decade of the title.
+$\quad$ What do you call a piece of art? Do you mention the subject, the medium, or not name it at all? And how do naming conventions change over time? Explore all of these questions with the plot above! This plot shows how often a word is used in a title, and color codes by the decade of the title.
 
-$\quad$ Select what range of decades you wnat to include, if you want objects with an unknown creation decade, and the type of art. The frequency calculations will change as you play with these variables, as the proportions are based only on words that could be included.
+$\quad$ Select what range of decades you want to include, if you want objects with an unknown creation decade, and the type of art. The frequency calculations will change as you play with these variables, as the proportions are based only on words that could be included.
 
 $\quad$ Notice that there is some bias in the top words based on the collections that were included. For example, spring, cat, and era being on top reflect the collections Signs of Spring, Artful Cats, and Equal Rights Amendment. To analyze this influence, reference the table on the right, which reports the top 3 words and their frequency for each collection.
 
@@ -343,12 +326,14 @@ gt(collection_words) |>
 Number of Pieces by Type 
 ===========================================================================
 
+
+
 Inputs {.sidebar}
 -------------------------
 
 ```{r, echo=FALSE}
 inputPanel(
-  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
+  checkboxGroupInput("collection_type_pieces", label = "What Collections do you want to include?", 
                      choices = c(
                        "1967: A Year in the Collections" = "1967: A Year in the Collections", 
                 "American Women Artists" = "American Women Artists", 
@@ -357,7 +342,9 @@ inputPanel(
                 "Futures in Space" = "Futures in Space", 
                 "Signs of Spring" = "Signs of Spring", 
                 "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
-              "Songs of Love" = "Songs of Love"), 
+              "Songs of Love" = "Songs of Love", 
+              "Hats Off to These Pieces" = "Hats Off to These Pieces", 
+              "Things That Scare Us: Our Favorite Spooky Collection Items" = "Things That Scare Us: Our Favorite Spooky Collection Items"), 
               selected = c("1967: A Year in the Collections", 
                 "American Women Artists", 
                 "Artful Cats: Feline-Inspired Art and Artifacts", 
@@ -365,113 +352,78 @@ inputPanel(
                 "Futures in Space", 
                 "Signs of Spring", 
                 "Smithsonian Collections Highlights", 
-              "Songs of Love")
+              "Songs of Love", 
+              "Hats Off to These Pieces", 
+              "Things That Scare Us: Our Favorite Spooky Collection Items")
                      ),
   
-  checkboxGroupInput("type_in", label = "What type of art do you want to include?", 
+  checkboxGroupInput("type_pieces", label = "What type of art do you want to include?", 
                      choices = c(
-                       "Painting" = "Painting", 
-                "Scultpure" = "Sculpture", 
-                "Collage" = "Collage", 
-                "Print" = "Print", 
-                "Photograph" = "Photograph", 
-                "Book" = "Book", 
-                "Card" = "card", 
-              "Graphic Design" = "graphic design"), 
+                       "Painting" = "painting", 
+                "Scultpure" = "sculpture", 
+                "Video" = "youtube videos", 
+                "Print" = "print", 
+                "Photograph" = "photograph", 
+                "Sound Recording" = "sound recording", 
+                "Poster" = "poster", 
+              "Graphic Design" = "graphic design", 
+              "Graphic Arts" = "graphic arts-print"), 
               selected = c(
-                       "Painting" = "Painting", 
-                "Scultpure" = "Sculpture", 
-                "Collage" = "Collage", 
-                "Print" = "Print", 
-                "Photograph" = "Photograph", 
-                "Book" = "Book", 
-                "Card" = "card", 
-              "Graphic Design" = "graphic design")
+                       "painting", 
+                "sculpture", 
+                "youtube videos", 
+                "print", 
+                "photograph", 
+                "sound recording", 
+                "poster", 
+               "graphic design", 
+               "graphic arts-print")
                      )
   )
 
 ```
 
 
+Row
+--------------------------------------------------
 
 
-Column 
--------------------------
+$\quad$ What kinds of art do people enjoy making? What type of art do we seek to preserve? Are certain kinds of art better suited for different subjects? These are a few of the questions we seek to answer on this page. 
 
+$\quad$ Using the sidebar on the left, choose which collections you want to examine, and what types of art you'd like to feature in the bar plot below. 
+
+###
 
 ```{r}
 renderPlot ({
  
 smithsonian_tidy |>
-  filter(collection %in% input$collection_in) |>
-  filter(type %in% input$type_in) |>
+  filter(collection %in% input$collection_type_pieces) |>
+    mutate(type = str_to_lower(type)) |> 
+  filter(type %in% input$type_pieces) |>
   group_by(collection, type) |>
   summarize(count = n())|>
   ggplot(aes(x= type, y = count, fill = collection)) +
   geom_col(position = "stack") +
   theme_light() +
-  labs(title = "Number of pieces per type")
+  labs(title = "Number of Pieces per Type", 
+       x = "Type", 
+       y = "Number of Pieces", 
+       fill = "Collection")
 })
   
 ```
 
+###
 
+$\quad$ We can tell right away that paintings are the most common type of art, followed by graphic arts and photographs. By selecting only one collection at a time, we find that some collections had a wide variety of types of art, such as 1967: A Year in the Collections. Yet some collections only had a few of these types in their collection; of the types we could choose from, the Equal Rights Amendment collection only had posters, and Hats Off to These Pieces is almost entirely represented by paintings. From this we might conjecture that collections with a very specific subject as the main focus, such as the Equal Rights Amendment, may be more likely to be represented as a specific type of art. Then it follows that collections with a wider or more general subject (such as Signs of Spring or Artful Cats) are more likely to be interpreted and portrayed in a variety of ways. 
+
+$\quad$ Feel free to explore more on your own! What other conclusions can you draw about how art is represented? 
 
 
 
 Number of Pieces by Artist 
 ===========================================================================
-
-Inputs {.sidebar}
--------------------------
-
-```{r, echo=FALSE}
-inputPanel(
-  checkboxGroupInput("collection_in", label = "What Collections do you want to include?", 
-                     choices = c(
-                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
-                "American Women Artists" = "American Women Artists", 
-                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
-                "Equal Rights Amendment" = "Equal Rights Amendment", 
-                "Futures in Space" = "Futures in Space", 
-                "Signs of Spring" = "Signs of Spring", 
-                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
-              "Songs of Love" = "Songs of Love"), 
-              selected = c("1967: A Year in the Collections", 
-                "American Women Artists", 
-                "Artful Cats: Feline-Inspired Art and Artifacts", 
-                "Equal Rights Amendment", 
-                "Futures in Space", 
-                "Signs of Spring", 
-                "Smithsonian Collections Highlights", 
-              "Songs of Love")
-                     ),
-  
-  checkboxGroupInput("type_in", label = "What type of art do you want to include?", 
-                     choices = c(
-                       "Painting" = "Painting", 
-                "Scultpure" = "Sculpture", 
-                "Collage" = "Collage", 
-                "Print" = "Print", 
-                "Photograph" = "Photograph", 
-                "Book" = "Book", 
-                "Card" = "card", 
-              "Graphic Design" = "graphic design"), 
-              selected = c(
-                       "Painting" = "Painting", 
-                "Scultpure" = "Sculpture", 
-                "Collage" = "Collage", 
-                "Print" = "Print", 
-                "Photograph" = "Photograph", 
-                "Book" = "Book", 
-                "Card" = "card", 
-              "Graphic Design" = "graphic design")
-                     )
-  )
-
-```
-
-
 
 
 Column 
@@ -483,23 +435,30 @@ Column
 #I used this website to help me figure out the circle packing package, and I used stackexchange to help find the package : 
 #https://r-graph-gallery.com/circle-packing.html
 
+#import packages 
 library(packcircles)
 library(ggplot2)
 library(ggiraph)
 
+#count the number of pieces per artist, and add a label for each artist that lists their number of pieces and name 
 circlesmith <- smithsonian_tidy |> 
+  drop_na() |>
   group_by(artist) |> 
   summarize(num_pieces = n()) |> 
   mutate(caption = paste(artist, "\n", "Number of Pieces: ", num_pieces))
 
+#make the sizes by the number of pieces each artist has
 packing <- circleProgressiveLayout(circlesmith$num_pieces, sizetype='area')
 
+#bind the circle layout with the data and labels by column 
 data <- cbind(circlesmith, packing)
 
-dat.gg <- circleLayoutVertices(packing, npoints=198)
+#make the layout of circles based on the sizes and how many circles we want 
+circle_layout <- circleLayoutVertices(packing, npoints=566)
 
-circlegraph <- dat.gg |> ggplot(aes(x, y, group = id, 
-               fill=as.factor(id),
+#make a graph 
+circlegraph <- circle_layout |> ggplot(aes(x, y, group = id, 
+               fill = as.factor(id),
                tooltip = data$caption[id],
                data_id = id)) + 
   
@@ -515,7 +474,8 @@ circlegraph <- dat.gg |> ggplot(aes(x, y, group = id,
   # General theme:
   theme_void() + 
   theme(legend.position="none") +
-  coord_equal() 
+  coord_equal() +
+  labs(title = "Number of Pieces per Artist")
 
 girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
 
@@ -526,6 +486,14 @@ girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
 #and this website to fix my weight_svg error when rendering: 
 #https://davidgohel.github.io/ggiraph/reference/girafe.html
 ```
+
+Column
+--------------------------------------------------
+
+
+$\quad$ The graph on the left is a plot showing the number of pieces each artist has across all of the collections we looked at. Hover over a circle to see which artist it represents and how many pieces they have in the collections we chose. Each circle is sized proportionally to the number of pieces they have. 
+
+$\quad$ While a there are a few artists with a lot more pieces than the others (Boris Chaliapin, for one), it's clear that the Smithsonian has a vast array of artists, and doesn't seem to favor any particular artist significanly more than the others.  
 
 
 
@@ -548,7 +516,9 @@ inputPanel(
                 "Futures in Space" = "Futures in Space", 
                 "Signs of Spring" = "Signs of Spring", 
                 "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
-              "Songs of Love" = "Songs of Love"), 
+              "Songs of Love" = "Songs of Love", 
+              "Hats Off to These Pieces" = "Hats Off to These Pieces", 
+              "Things That Scare Us: Our Favorite Spooky Collection Items" = "Things That Scare Us: Our Favorite Spooky Collection Items"), 
               selected = c("1967: A Year in the Collections", 
                 "American Women Artists", 
                 "Artful Cats: Feline-Inspired Art and Artifacts", 
@@ -556,27 +526,26 @@ inputPanel(
                 "Futures in Space", 
                 "Signs of Spring", 
                 "Smithsonian Collections Highlights", 
-              "Songs of Love")
+              "Songs of Love", 
+              "Hats Off to These Pieces",
+              "Things That Scare Us: Our Favorite Spooky Collection Items")
                      ), 
   checkboxGroupInput("type_facet", label = "What type of art do you want to include?", 
                      choices = c(
-                       "Painting" = "Painting", 
-                "Scultpure" = "Sculpture", 
-                "Collage" = "Collage", 
-                "Print" = "Print", 
-                "Photograph" = "Photograph", 
-                "Book" = "Book", 
-                "Card" = "card", 
+                       "Painting" = "painting", 
+                "Scultpure" = "sculpture", 
+                "Print" = "print", 
+                "Photograph" = "photograph", 
+                "Graphic Arts" = "graphic arts-print", 
               "Graphic Design" = "graphic design"), 
               selected = c(
-                       "Painting" = "Painting", 
-                "Scultpure" = "Sculpture", 
-                "Collage" = "Collage", 
-                "Print" = "Print", 
-                "Photograph" = "Photograph", 
-                "Book" = "Book", 
-                "Card" = "card", 
-              "Graphic Design" = "graphic design")
+                       "painting", 
+                "sculpture", 
+                "print", 
+                "photograph", 
+                "graphic design", 
+                "graphic arts-print"
+                )
                      )
   )
 
@@ -585,8 +554,11 @@ inputPanel(
 
 
 
-Column 
+Row 
 -------------------------
+Finally, we look at the dimension of pieces over time by type and collection. Has the size of art changed over time? Is the type of art related to the size of the art? Does the subject of the art relate to changes in dimension? 
+
+Use the boxes on the left to select which types of art and which collections you want to look at. 
 
 
 ```{r}
@@ -594,13 +566,23 @@ renderPlot ({
  
 smithsonian_tidy |>
   filter(collection %in% input$collection_color) |>
+    mutate(type = str_to_lower(type)) |> 
   filter(type %in% input$type_facet) |>
-  ggplot(aes(x = exact_year, y = approx_year, color = collection)) +
+  ggplot(aes(x = exact_year, y = area_cm2, color = collection)) +
   geom_point()  +
   facet_wrap(~type) + 
+    geom_smooth(se = FALSE) + 
   theme_light() +
-  labs(title = "Number of pieces per decade")
+  labs(title = "Number of Pieces per Decade", 
+       x = "Year", 
+       y = "Area (cm^2)",
+       color = "Collection")
 })
   
 ```
+
+
+###
+
+As we suspected, art has in fact been growing in dimension over time. While it appears that most types of art are growing no matter the collection, it seems that paintings, sculpture, and graphic art have had the most clear growth in size. 
 
