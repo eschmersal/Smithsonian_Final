@@ -155,6 +155,94 @@ $\quad$ What time periods are most represented in the Smithsonian? Does this cha
 
 $\quad$ We choose to analyze by decade to include the most pieces. Some pieces did not have exact years, but did have a range of possible dates, or just information on the decade, so to include the most pieces, we are analyzing time at the decade level. We can see the graph is strongly influenced by what collections we choose to scrape. For example, the spike in the 1960s is due to 1967: A Year in the Collections, which solely contributes pieces to the 1960s. However, the Things That Scare Us and Songs of Love collections have the widest ranges and span around 500 and 400 years, respectively. We can also see that the 20th century is the most represented. 
 
+Dimensions over Time
+===========================================================================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo=FALSE}
+inputPanel(
+  checkboxGroupInput("collection_color", label = "What Collections do you want to include?", 
+                     choices = c(
+                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
+                "American Women Artists" = "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment" = "Equal Rights Amendment", 
+                "Futures in Space" = "Futures in Space", 
+                "Signs of Spring" = "Signs of Spring", 
+                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
+              "Songs of Love" = "Songs of Love", 
+              "Hats Off to These Pieces" = "Hats Off to These Pieces", 
+              "Things That Scare Us: Our Favorite Spooky Collection Items" = "Things That Scare Us: Our Favorite Spooky Collection Items"), 
+              selected = c("1967: A Year in the Collections", 
+                "American Women Artists", 
+                "Artful Cats: Feline-Inspired Art and Artifacts", 
+                "Equal Rights Amendment", 
+                "Futures in Space", 
+                "Signs of Spring", 
+                "Smithsonian Collections Highlights", 
+              "Songs of Love", 
+              "Hats Off to These Pieces",
+              "Things That Scare Us: Our Favorite Spooky Collection Items")
+                     ), 
+  checkboxGroupInput("type_facet", label = "What type of art do you want to include?", 
+                     choices = c(
+                       "Painting" = "painting", 
+                "Scultpure" = "sculpture", 
+                "Print" = "print", 
+                "Photograph" = "photograph", 
+                "Graphic Arts" = "graphic arts-print", 
+              "Graphic Design" = "graphic design"), 
+              selected = c(
+                       "painting", 
+                "sculpture", 
+                "print", 
+                "photograph", 
+                "graphic design", 
+                "graphic arts-print"
+                )
+                     )
+  )
+
+```
+
+
+
+
+Row 
+-------------------------
+Finally, we look at the dimension of pieces over time by type and collection. Has the size of art changed over time? Is the type of art related to the size of the art? Does the subject of the art relate to changes in dimension? 
+
+Use the boxes on the left to select which types of art and which collections you want to look at. 
+
+
+```{r}
+renderPlot ({
+ 
+smithsonian_tidy |>
+  filter(collection %in% input$collection_color) |>
+    mutate(type = str_to_lower(type)) |> 
+  filter(type %in% input$type_facet) |>
+  ggplot(aes(x = exact_year, y = area_cm2, color = collection)) +
+  geom_point()  +
+  facet_wrap(~type) + 
+    geom_smooth(se = FALSE) + 
+  theme_light() +
+  labs(title = "Area of Pieces over Time", 
+       x = "Year", 
+       y = "Area (cm^2)",
+       color = "Collection")
+})
+  
+```
+
+
+###
+
+As we suspected, art has in fact been growing in dimension over time. While it appears that most types of art are growing no matter the collection, it seems that paintings, sculpture, and graphic art have had the most clear growth in size. 
+
+
 
 Word Frequency over Time {data-orientation=rows}
 ==================================================
@@ -166,8 +254,8 @@ Inputs {.sidebar}
 ```{r, echo=FALSE}
 inputPanel(
    sliderInput( 
-    "slider", "What decades do you want to include?", min = 1610, max = 2020, 
-    value = c(1610, 2020), step = 10, sep = "" 
+    "slider", "What decades do you want to include?", min = 1500, max = 2020, 
+    value = c(1500, 2020), step = 10, sep = "" 
   ), 
    selectInput("na", label = "Include NA values?", 
               choices = c("Yes" =  TRUE, 
@@ -331,6 +419,81 @@ gt(collection_words) |>
 ```
 
 
+Number of Pieces by Artist 
+===========================================================================
+
+
+Column 
+-------------------------
+
+
+
+```{r}
+#I used this website to help me figure out the circle packing package, and I used stackexchange to help find the package : 
+#https://r-graph-gallery.com/circle-packing.html
+
+#import packages 
+library(packcircles)
+library(ggplot2)
+library(ggiraph)
+
+#count the number of pieces per artist, and add a label for each artist that lists their number of pieces and name 
+circlesmith <- smithsonian_tidy |> 
+  drop_na() |>
+  group_by(artist) |> 
+  summarize(num_pieces = n()) |> 
+  mutate(caption = paste(artist, "\n", "Number of Pieces: ", num_pieces))
+
+#make the sizes by the number of pieces each artist has
+packing <- circleProgressiveLayout(circlesmith$num_pieces, sizetype='area')
+
+#bind the circle layout with the data and labels by column 
+data <- cbind(circlesmith, packing)
+
+#make the layout of circles based on the sizes and how many circles we want 
+circle_layout <- circleLayoutVertices(packing, npoints=566)
+
+#make a graph 
+circlegraph <- circle_layout |> ggplot(aes(x, y, group = id, 
+               fill = as.factor(id),
+               tooltip = data$caption[id],
+               data_id = id)) + 
+  
+  geom_polygon_interactive( 
+               color = "black", 
+               alpha = 0.5,
+               hover_nearest = TRUE) +
+  
+
+  #geom_text(data = data, aes(x, y, size=num_pieces, label = artist)) +
+  scale_size_continuous(range = c(1,4)) +
+  
+  # General theme:
+  theme_void() + 
+  theme(legend.position="none") +
+  coord_equal() +
+  labs(title = "Number of Pieces per Artist")
+
+girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
+
+#for help making this plot interactive, I used: 
+#https://rconnect.stolaf.edu/content/3812522d-c826-48ec-98f2-1f4926764795/r_tip_ggiraph.html#/example-2-interactive-bar-plot-7
+#and 
+#https://r-graph-gallery.com/308-interactive-circle-packing.html
+#and this website to fix my weight_svg error when rendering: 
+#https://davidgohel.github.io/ggiraph/reference/girafe.html
+```
+
+Column
+--------------------------------------------------
+
+
+$\quad$ The graph on the left is a plot showing the number of pieces each artist has across all of the collections we looked at. Hover over a circle to see which artist it represents and how many pieces they have in the collections we chose. Each circle is sized proportionally to the number of pieces they have. 
+
+$\quad$ While a there are a few artists with a lot more pieces than the others (Boris Chaliapin, for one), it's clear that the Smithsonian has a vast array of artists, and doesn't seem to favor any particular artist significanly more than the others.  
+
+
+
 
 
 
@@ -433,168 +596,4 @@ $\quad$ We can tell right away that paintings are the most common type of art, f
 $\quad$ Feel free to explore more on your own! What other conclusions can you draw about how art is represented? 
 
 
-
-Number of Pieces by Artist 
-===========================================================================
-
-
-Column 
--------------------------
-
-
-
-```{r}
-#I used this website to help me figure out the circle packing package, and I used stackexchange to help find the package : 
-#https://r-graph-gallery.com/circle-packing.html
-
-#import packages 
-library(packcircles)
-library(ggplot2)
-library(ggiraph)
-
-#count the number of pieces per artist, and add a label for each artist that lists their number of pieces and name 
-circlesmith <- smithsonian_tidy |> 
-  drop_na() |>
-  group_by(artist) |> 
-  summarize(num_pieces = n()) |> 
-  mutate(caption = paste(artist, "\n", "Number of Pieces: ", num_pieces))
-
-#make the sizes by the number of pieces each artist has
-packing <- circleProgressiveLayout(circlesmith$num_pieces, sizetype='area')
-
-#bind the circle layout with the data and labels by column 
-data <- cbind(circlesmith, packing)
-
-#make the layout of circles based on the sizes and how many circles we want 
-circle_layout <- circleLayoutVertices(packing, npoints=566)
-
-#make a graph 
-circlegraph <- circle_layout |> ggplot(aes(x, y, group = id, 
-               fill = as.factor(id),
-               tooltip = data$caption[id],
-               data_id = id)) + 
-  
-  geom_polygon_interactive( 
-               color = "black", 
-               alpha = 0.5,
-               hover_nearest = TRUE) +
-  
-
-  #geom_text(data = data, aes(x, y, size=num_pieces, label = artist)) +
-  scale_size_continuous(range = c(1,4)) +
-  
-  # General theme:
-  theme_void() + 
-  theme(legend.position="none") +
-  coord_equal() +
-  labs(title = "Number of Pieces per Artist")
-
-girafe(ggobj = circlegraph, width_svg = 7, height_sv = 5)
-
-#for help making this plot interactive, I used: 
-#https://rconnect.stolaf.edu/content/3812522d-c826-48ec-98f2-1f4926764795/r_tip_ggiraph.html#/example-2-interactive-bar-plot-7
-#and 
-#https://r-graph-gallery.com/308-interactive-circle-packing.html
-#and this website to fix my weight_svg error when rendering: 
-#https://davidgohel.github.io/ggiraph/reference/girafe.html
-```
-
-Column
---------------------------------------------------
-
-
-$\quad$ The graph on the left is a plot showing the number of pieces each artist has across all of the collections we looked at. Hover over a circle to see which artist it represents and how many pieces they have in the collections we chose. Each circle is sized proportionally to the number of pieces they have. 
-
-$\quad$ While a there are a few artists with a lot more pieces than the others (Boris Chaliapin, for one), it's clear that the Smithsonian has a vast array of artists, and doesn't seem to favor any particular artist significanly more than the others.  
-
-
-
-Type by Collection and Year 
-===========================================================================
-
-Inputs {.sidebar}
--------------------------
-
-CHANGE Y-AXIS TO AREA ONCE WE GET AREA VARIABLE 
-
-```{r, echo=FALSE}
-inputPanel(
-  checkboxGroupInput("collection_color", label = "What Collections do you want to include?", 
-                     choices = c(
-                       "1967: A Year in the Collections" = "1967: A Year in the Collections", 
-                "American Women Artists" = "American Women Artists", 
-                "Artful Cats: Feline-Inspired Art and Artifacts" = "Artful Cats: Feline-Inspired Art and Artifacts", 
-                "Equal Rights Amendment" = "Equal Rights Amendment", 
-                "Futures in Space" = "Futures in Space", 
-                "Signs of Spring" = "Signs of Spring", 
-                "Smithsonian Collections Highlights" = "Smithsonian Collections Highlights", 
-              "Songs of Love" = "Songs of Love", 
-              "Hats Off to These Pieces" = "Hats Off to These Pieces", 
-              "Things That Scare Us: Our Favorite Spooky Collection Items" = "Things That Scare Us: Our Favorite Spooky Collection Items"), 
-              selected = c("1967: A Year in the Collections", 
-                "American Women Artists", 
-                "Artful Cats: Feline-Inspired Art and Artifacts", 
-                "Equal Rights Amendment", 
-                "Futures in Space", 
-                "Signs of Spring", 
-                "Smithsonian Collections Highlights", 
-              "Songs of Love", 
-              "Hats Off to These Pieces",
-              "Things That Scare Us: Our Favorite Spooky Collection Items")
-                     ), 
-  checkboxGroupInput("type_facet", label = "What type of art do you want to include?", 
-                     choices = c(
-                       "Painting" = "painting", 
-                "Scultpure" = "sculpture", 
-                "Print" = "print", 
-                "Photograph" = "photograph", 
-                "Graphic Arts" = "graphic arts-print", 
-              "Graphic Design" = "graphic design"), 
-              selected = c(
-                       "painting", 
-                "sculpture", 
-                "print", 
-                "photograph", 
-                "graphic design", 
-                "graphic arts-print"
-                )
-                     )
-  )
-
-```
-
-
-
-
-Row 
--------------------------
-Finally, we look at the dimension of pieces over time by type and collection. Has the size of art changed over time? Is the type of art related to the size of the art? Does the subject of the art relate to changes in dimension? 
-
-Use the boxes on the left to select which types of art and which collections you want to look at. 
-
-
-```{r}
-renderPlot ({
- 
-smithsonian_tidy |>
-  filter(collection %in% input$collection_color) |>
-    mutate(type = str_to_lower(type)) |> 
-  filter(type %in% input$type_facet) |>
-  ggplot(aes(x = exact_year, y = area_cm2, color = collection)) +
-  geom_point()  +
-  facet_wrap(~type) + 
-    geom_smooth(se = FALSE) + 
-  theme_light() +
-  labs(title = "Area of Pieces over Time", 
-       x = "Year", 
-       y = "Area (cm^2)",
-       color = "Collection")
-})
-  
-```
-
-
-###
-
-As we suspected, art has in fact been growing in dimension over time. While it appears that most types of art are growing no matter the collection, it seems that paintings, sculpture, and graphic art have had the most clear growth in size. 
 
