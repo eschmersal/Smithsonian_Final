@@ -70,7 +70,7 @@ smithsonian_tidy <- smithsonian_untidy |>
 
 #Tidy date column by creating new variables, exact_year (year of creation) and approx_year (includes less strict year information)
 
-smithsonian_tidy_in_progress <- smithsonian_tidy |>
+smithsonian_tidy <- smithsonian_tidy |>
   mutate(exact_year = ifelse(str_detect(date, c("[Ee]arly|[Mm]id|[Ll]ate|ca[\\. ]|c\\.|\\d\\d\\d0s")) == T, 
                              NA, 
                              ifelse(str_detect(date, "\\d\\d\\d\\d$") == T,
@@ -80,7 +80,7 @@ smithsonian_tidy_in_progress <- smithsonian_tidy |>
 
 
 #DIMENSION STUFF NOT DONE YET
-smithsonian_tidy <- smithsonian_tidy |>
+smithsonian_tidy_in_progress <- smithsonian_tidy |>
   mutate(dimension1 = str_extract(dimension, "[1-9\\./\\\\ ]{1,} *[a-z][a-z] *x *[1-9\\.] *[a-z][a-z]")) |>
   select(dimension, dimension1)
 
